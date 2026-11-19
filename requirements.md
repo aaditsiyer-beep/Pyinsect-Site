@@ -626,7 +626,10 @@ To add one, ask your AI helper to help you plan a new feature. It will use
     a little toward whoever is talking.
   - **3D characters:** people have a head, body, arms, and legs, and turn in 3D. They walk in,
     move their hands when they talk, wave, jump, and cheer. Their mouth moves and they blink.
-    Bug characters (like Pip) wiggle their legs.
+    They're built from real 3D blocks with a round head, so they look solid when they turn. Bug
+    characters (like Pip) are 3D too, and wiggle their legs.
+  - **Catch animation:** when you catch an invasive bug, the Innva-Orb bounces off it and opens,
+    a beam sucks the bug in (it spins, shrinks, and glows), and the lid snaps shut.
   - **Natural voices:** read aloud picks the most natural voice on the device (not robotic ones),
     reads one sentence at a time with small pauses, and changes its tone for questions and
     exclamations. Characters get different voices when the device has them. Settings has a

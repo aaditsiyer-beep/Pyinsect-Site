@@ -1521,6 +1521,56 @@ const bugCenter = (arena, bug) => {
   return [b.left - a.left + b.width / 2, b.top - a.top + b.height / 2];
 };
 
+// The catch: the orb bounces off the bug and opens. A beam pulls the bug in: it spins, shrinks, and
+// glows, and sparkles get pulled in too. Then the lid snaps shut.
+async function suckIn(arena, bug, jar, x, y) {
+  const w = arena.clientWidth, h = arena.clientHeight;
+  const ox = Math.max(40, Math.min(w - 40, x + (x > w / 2 ? -90 : 90))), oy = Math.max(50, Math.min(h - 40, y + 70));
+  jar.style.left = `${ox}px`; jar.style.top = `${oy}px`;
+  jar.classList.add("landed");
+  const lid = el("span", "orb-lid"), glow = el("i", "orb-mouth");
+  lid.innerHTML = ORB_SVG;
+  jar.append(glow, lid);
+  // Bounce from the bug down to where it floats
+  await jar.animate([{ transform: `translate(${x - ox}px, ${y - oy}px) rotate(-30deg)` }, { transform: "translate(0, -40px) rotate(10deg)", offset: .6 }, { transform: "none" }],
+    { duration: 380, easing: "ease-out" }).finished;
+  jar.classList.add("open");
+  sound("appear");
+  await wait(250);
+  // The beam, from the orb to the bug
+  const dx = x - ox, dy = y - oy, dist = Math.hypot(dx, dy);
+  const beam = el("i", "orb-beam");
+  beam.style.left = `${ox}px`; beam.style.top = `${oy}px`; beam.style.width = `${dist + 30}px`;
+  beam.style.transform = `rotate(${Math.atan2(dy, dx)}rad)`;
+  arena.append(beam);
+  // Sparkles around the bug fly into the orb
+  for (let k = 0; k < 14; k++) {
+    const sp = el("i", "orb-spark"), a = Math.random() * Math.PI * 2, r = 30 + Math.random() * 40;
+    const sx = x + Math.cos(a) * r, sy = y + Math.sin(a) * r;
+    sp.style.left = `${sx}px`; sp.style.top = `${sy}px`;
+    arena.append(sp);
+    sp.animate([{ transform: "scale(.4)", opacity: 0 }, { transform: "scale(1)", opacity: 1, offset: .3 }, { transform: `translate(${ox - sx}px, ${oy - sy}px) scale(.2)`, opacity: .8 }],
+      { duration: 700 + Math.random() * 300, delay: k * 40, easing: "ease-in", fill: "forwards" }).finished.then(() => sp.remove());
+  }
+  // The bug: a spiral into the orb, spinning, shrinking, stretching, and glowing green
+  bug.style.animation = "none";
+  const steps = [];
+  for (let k = 0; k <= 12; k++) {
+    const f = k / 12, e = f * f, swirl = Math.sin(f * Math.PI * 3) * (1 - f) * 28;
+    steps.push({ transform: `translate(${-dx * e + -dy / dist * swirl}px, ${-dy * e + dx / dist * swirl}px) rotate(${f * 720}deg) scale(${1 - f * .95}, ${1 - f * .8})`,
+      filter: `brightness(${1 + f * 1.2}) drop-shadow(0 0 ${f * 14}px #3ddc84)`, opacity: k === 12 ? 0 : 1 });
+  }
+  sound("hit");
+  await bug.animate(steps, { duration: 1000, easing: "ease-in", fill: "forwards" }).finished;
+  // Gulp! The lid snaps shut.
+  beam.remove();
+  jar.classList.remove("open");
+  jar.classList.add("gulp");
+  sound("catch");
+  await wait(450);
+  jar.classList.remove("gulp");
+}
+
 // ---------- the minigame ----------
 // The bug (the player's own photo) hops around the box. Tap it 3 times before time runs out.
 function minigame(species, photo) {
@@ -1554,14 +1604,15 @@ function minigame(species, photo) {
       if (!won || slow) return close();
       // The catch: the last orb flies at the bug, the bug shrinks inside, the orb wobbles 3 times, then click!
       bug.disabled = true;
+      // Freeze the bug right where it is (it might be in the middle of a hop)
+      const cs = getComputedStyle(bug);
+      bug.style.transition = "none"; bug.style.left = cs.left; bug.style.top = cs.top;
       const [x, y] = bugCenter(arena, bug);
       throwOrb(arena, x, y, true).then(async jar => {
         jar.getAnimations().forEach(a => a.cancel());
-        jar.style.left = `${x}px`; jar.style.top = `${y}px`;
-        jar.classList.add("landed");
-        arena.classList.add("catching");
         info.textContent = t("Gotcha…?");
-        await wait(450);
+        await suckIn(arena, bug, jar, x, y);
+        await wait(250);
         for (let k = 0; k < 3; k++) {
           jar.classList.remove("wobble"); void jar.offsetWidth; jar.classList.add("wobble");
           sound("tick");
@@ -2049,8 +2100,9 @@ function buildPlace(cam, key) {
 }
 const placeName = key => { const n = t(placeFor(key).name || ""); return n.charAt(0).toUpperCase() + n.slice(1); };
 
-// People in cutscenes are built from parts (head, body, arms, legs) placed in 3D, so they can turn,
-// walk, wave, and move their hands while they talk. Each one has their own look.
+// People in cutscenes are built from real 3D parts (blocks for the body, arms, and legs, and a ball for
+// the head), so they look solid when they turn. They walk, wave, and move their hands while they talk.
+// Each one has their own look.
 const PEOPLE = {
   "Professor Hazel":  { skin: "#f2c9a8", hair: "#8d8f99", style: "bun", shirt: "#2f8f5b", pants: "#3b4a5a", coat: "#fbfbf6", glasses: true },
   Bramble:            { skin: "#f5d0b5", hair: "#a24fd6", style: "pony", shirt: "#3d2a52", pants: "#241a33", logo: "T" },
@@ -2069,21 +2121,67 @@ function personLook(name) {
   for (const c of name) h = (h * 31 + c.codePointAt(0)) >>> 0;
   return { skin: SKINS[h % 6], hair: HAIRS[(h >> 3) % 6], style: ["short", "long", "pony", "spiky", "bun"][(h >> 6) % 5], shirt: SHIRTS[(h >> 9) % 6], pants: "#5b4a32", hat: "ranger" };
 }
+// A 3D block: 6 sides (front, back, left, right, top, bottom). Sizes are in em.
+function block(cls, w, h, d, color, front) {
+  const b = el("div", `blk ${cls}`);
+  b.style.cssText = `--w:${w}em;--h:${h}em;--d:${d}em;--c:${color}`;
+  for (const side of ["f", "bk", "l", "r", "t", "bt"]) b.append(el("i", `side s-${side}`));
+  if (front) b.firstChild.style.background = front;
+  return b;
+}
+// A ball (the head): 8 circles turned around the middle, so it's round from every side
+function ball(cls, color, top) {
+  const b = el("div", `ball ${cls}`);
+  for (let k = 0; k < 8; k++) {
+    const c = el("i");
+    c.style.transform = `rotateY(${k * 22.5}deg)`;
+    c.style.background = top ? `linear-gradient(180deg, ${color} 0 ${top}%, transparent ${top}%)` : color;
+    b.append(c);
+  }
+  return b;
+}
+// A joint (shoulder, elbow, hip, knee) that the part below it turns around
+function joint(cls, x, y, ...kids) {
+  const j = el("div", `jnt ${cls}`);
+  j.style.left = `${x}em`; j.style.top = `${y}em`;
+  j.append(...kids);
+  return j;
+}
 function personArt(look) {
-  const part = (cls, ...kids) => { const d = el("div", cls); d.append(...kids); return d; };
-  const p = part(`cs-person hair-${look.style}`);
+  const p = el("div", `cs-person hair-${look.style}`), coat = look.coat;
   p.setAttribute("aria-hidden", "true");
-  for (const [k, v] of Object.entries({ skin: look.skin, hair: look.hair, shirt: look.shirt, pants: look.pants, coat: look.coat || "transparent", cape: look.cape || "transparent", tie: look.tie || "transparent" })) p.style.setProperty(`--${k}`, v);
-  const limb = (side, kind) => part(`${kind} ${kind}-${side}`, part(kind === "arm" ? "fore" : "shin", el("i", kind === "arm" ? "hand" : "shoe")));
-  const head = part("head", el("i", "hair"), el("i", "eye eye-l"), el("i", "eye eye-r"), el("i", "mouth"), el("i", "cheek cheek-l"), el("i", "cheek cheek-r"));
-  if (look.glasses) head.append(el("i", "glasses"));
-  if (look.mustache) head.append(el("i", "mustache"));
-  if (look.hat) head.append(el("i", `hat hat-${look.hat}`));
-  const body = part("body", el("i", "tie"));
-  if (look.logo) body.append(el("i", "logo", look.logo));
-  if (look.coat) p.classList.add("has-coat");
-  if (look.cape) p.append(el("i", "cape"));
-  p.append(limb("l", "leg"), limb("r", "leg"), limb("l", "arm"), body, head, limb("r", "arm"));
+  p.style.setProperty("--skin", look.skin); p.style.setProperty("--hair", look.hair);
+  const sleeve = coat || look.shirt;
+  // Legs: hip → thigh, knee → shin and shoe
+  const leg = (side, x) => joint(`leg leg-${side}`, x, 1.72, block("thigh", .27, .5, .3, look.pants),
+    joint("shin", 0, .48, block("calf", .26, .48, .28, look.pants), joint("foot", 0, .44, block("shoe", .3, .14, .44, "#3a2a1e"))));
+  // Arms: shoulder → upper arm, elbow → forearm and hand
+  const arm = (side, x) => joint(`arm arm-${side}`, x, .96, block("upper", .2, .44, .22, sleeve),
+    joint("fore", 0, .4, block("lower", .19, .4, .2, sleeve), joint("palm", 0, .38, block("hand", .22, .22, .22, look.skin))));
+  // The body: the front shows the coat, shirt, tie, or logo
+  let front = look.shirt;
+  if (coat) front = `linear-gradient(90deg, ${coat} 0 28%, ${look.shirt} 28% 72%, ${coat} 72%)`;
+  if (look.tie) front = `linear-gradient(180deg, transparent 0 4%, ${look.tie} 4% 55%, transparent 55%) 50% 0 / 14% 100% no-repeat, ${look.shirt}`;
+  const body = block("torso", .82, .96, .46, coat || look.shirt, front);
+  if (look.logo) body.firstChild.append(el("b", "logo", look.logo));
+  if (coat) p.append(block("coat-tail", .86, .34, .5, coat, coat));   // the bottom of the lab coat
+  // The head: a skin ball, hair on top, and a face on the front
+  const face = el("div", "face3d");
+  face.append(el("i", "eye eye-l"), el("i", "eye eye-r"), el("i", "mouth"), el("i", "cheek cheek-l"), el("i", "cheek cheek-r"));
+  if (look.glasses) face.append(el("i", "glasses"));
+  if (look.mustache) face.append(el("i", "mustache"));
+  const head = el("div", "head");
+  head.append(ball("skull", look.skin));
+  if (look.style !== "bald") head.append(ball("hair", look.hair, look.style === "short" ? 34 : 44));
+  if (look.style === "bun") head.append(ball("bun", look.hair));
+  if (look.style === "pony") head.append(block("pony", .2, .62, .2, look.hair));
+  if (look.style === "long") head.append(block("long", .9, .7, .14, look.hair));
+  if (look.style === "spiky") for (const [x, r] of [[-.24, -30], [-.08, -10], [.08, 10], [.24, 30]]) { const sp = block("spike", .14, .24, .14, look.hair); sp.style.setProperty("--x", `${x}em`); sp.style.setProperty("--r", `${r}deg`); head.append(sp); }
+  if (look.hat === "ranger") head.append(el("i", "brim"), block("crown", .5, .26, .5, "#8a6a3a"));
+  if (look.hat === "top") head.append(el("i", "brim top-brim"), block("crown tall", .52, .5, .52, "#151515", "linear-gradient(180deg, #151515 0 70%, #8e44ad 70% 84%, #151515 84%)"));
+  head.append(face);
+  if (look.cape) { const cape = el("i", "cape"); cape.style.background = `linear-gradient(90deg, color-mix(in srgb, ${look.cape}, #000 30%), ${look.cape})`; p.append(cape); }
+  p.append(leg("l", .62), leg("r", .98), body, block("neck", .22, .14, .22, look.skin), head, arm("l", .3), arm("r", 1.3));
   return p;
 }
 
@@ -2127,11 +2225,14 @@ function cutscene(slides) {
     const aim = n => { const sh = SHOTS[n % SHOTS.length]; cam.style.setProperty("--ry", `${sh.ry}deg`); cam.style.setProperty("--x", `${sh.x}px`); cam.style.setProperty("--z", `${sh.z}px`); };
 
     let i = -1, typing = null, full = "", waiting = false;
-    const finishTyping = () => { clearInterval(typing); typing = null; text.textContent = full; face.classList.remove("talking"); };
+    let voiceOn = false;
+    const finishTyping = () => { clearInterval(typing); typing = null; text.textContent = full; if (!voiceOn) face.classList.remove("talking"); };
     const say = (words, speaker) => {
       full = words;
       face.classList.add("talking");
-      speak(full, speaker);
+      // The mouth and hands keep moving until the voice is done talking
+      voiceOn = !!(window.speechSynthesis && loadGame().readAloud);
+      speak(full, speaker, false, () => { voiceOn = false; if (!typing) face.classList.remove("talking"); });
       if (calm) return finishTyping();
       text.textContent = "";
       let c = 0;
@@ -2172,7 +2273,12 @@ function cutscene(slides) {
         const look = personLook(s.name);
         face.className = `cs-face${look ? " is-person" : s.who.startsWith("art:") ? " is-bug" : ""}`;
         if (look) face.append(personArt(look));
-        else if (s.who.startsWith("art:")) face.append(bugArt(s.who.slice(4), "cs-art"));
+        else if (s.who.startsWith("art:")) {
+          // A 3D bug: the cartoon stacked in thin layers, darker toward the back, so it has thickness
+          const bug3d = el("div", "bug3d");
+          for (let k = 5; k >= 0; k--) { const layer = bugArt(s.who.slice(4), "cs-art"); layer.style.transform = `translateZ(${-k * 2}px)`; if (k) layer.style.filter = `brightness(${.45 + (5 - k) * .08})`; bug3d.append(layer); }
+          face.append(bug3d);
+        }
         else face.textContent = s.who;
         // Turn a little toward the middle of the room, like they're talking to you
         face.style.setProperty("--turn", `${fromLeft ? -18 : 18}deg`);
@@ -2852,23 +2958,48 @@ function pickVoice(lang, who) {
 }
 // Reads one sentence at a time, with a tiny pause between them, so it sounds more like a person.
 // Questions go up a little at the end, and exclamations are a little faster and brighter.
-function speak(text, who, force) {
-  if (!window.speechSynthesis || !(force || loadGame().readAloud)) return;
+// `done` runs when the talking stops (the cutscene uses it to stop moving the mouth).
+let speechId = 0, speechKeep = [], speechWaiting = null;
+function speak(text, who, force, done) {
+  if (!window.speechSynthesis || !(force || loadGame().readAloud)) return done?.();
+  const id = ++speechId;
   speechSynthesis.cancel();
+  if (!voices.length) voices = speechSynthesis.getVoices();
   const clean = text.replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, "").replace(/…/g, "...").trim();
-  const lang = VOICE_LANG[gameLang] || "en-US", voice = pickVoice(lang, who), style = VOICE_STYLE[who] || {};
-  for (const part of clean.match(/[^.!?。！？]+[.!?。！？]*["”」]?\s*/g) || [clean]) {
-    const u = new SpeechSynthesisUtterance(part.trim());
-    u.lang = lang;
-    if (voice) { u.voice = voice; u.lang = voice.lang; }
-    const ask = /[?？]/.test(part), wow = /[!！]/.test(part);
-    u.pitch = (style.pitch || 1) + (ask ? .08 : wow ? .05 : 0);
-    u.rate = ((style.rate || 1) + (wow ? .04 : 0)) * .96;   // a little slower than normal sounds calmer and clearer
-    if (!part.trim()) continue;
-    speechSynthesis.speak(u);
-  }
+  const lang = VOICE_LANG[gameLang] || "en-US", style = VOICE_STYLE[who] || {};
+  const parts = (clean.match(/[^.!?。！？]+[.!?。！？]*["”」]?\s*/g) || [clean]).map(x => x.trim()).filter(Boolean);
+  let started = false;
+  const play = voice => {
+    // Keep the lines in a list, or some browsers throw them away before they finish
+    speechKeep = parts.map((part, k) => {
+      const u = new SpeechSynthesisUtterance(part);
+      u.lang = lang;
+      if (voice) { u.voice = voice; u.lang = voice.lang; }
+      const ask = /[?？]/.test(part), wow = /[!！]/.test(part);
+      u.pitch = (style.pitch || 1) + (ask ? .08 : wow ? .05 : 0);
+      u.rate = ((style.rate || 1) + (wow ? .04 : 0)) * .96;   // a little slower than normal sounds calmer and clearer
+      u.onstart = () => { started = true; };
+      u.onerror = e => {
+        // Chrome won't talk until you've tapped the page once. Then it says this line.
+        if (e.error === "not-allowed" && id === speechId) speechWaiting = () => speak(text, who, force, done);
+        else if (k === parts.length - 1 && id === speechId) done?.();
+      };
+      if (k === parts.length - 1) u.onend = () => { if (id === speechId) done?.(); };
+      return u;
+    });
+    speechSynthesis.resume();   // (in case it got stuck on pause)
+    for (const u of speechKeep) speechSynthesis.speak(u);
+  };
+  // Wait a moment after stopping the last line. Chrome sometimes skips a line that starts right away.
+  setTimeout(() => {
+    if (id !== speechId) return;
+    play(pickVoice(lang, who));
+    // Nothing yet? Try once more with the device's normal voice (an online voice may not work offline).
+    setTimeout(() => { if (id === speechId && !started && !speechSynthesis.speaking && !speechWaiting) { speechSynthesis.cancel(); play(null); } }, 1500);
+  }, 80);
 }
-const hush = () => window.speechSynthesis?.cancel();
+for (const type of ["pointerdown", "keydown"]) addEventListener(type, () => { const again = speechWaiting; speechWaiting = null; again?.(); }, true);
+const hush = () => { speechId++; speechWaiting = null; window.speechSynthesis?.cancel(); };
 
 // ---- the certificate ----
 function renderCertificate(g) {

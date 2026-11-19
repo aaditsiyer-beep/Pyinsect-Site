@@ -1303,103 +1303,112 @@ body[data-screen="game"] #screens { padding-top: 14px; }
 .cs-where.show { animation: where-show 3.2s ease-in-out forwards; }
 @keyframes where-show { 0% { opacity: 0; transform: translate(-50%, -10px); } 12%, 75% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: .75; transform: translate(-50%, 0); } }
 
-/* ===== 3D people: a head, body, arms, and legs that move ===== */
-/* Each part sits at its own depth (translateZ), so when the person turns, the near arm is in front. */
-.cs-face.is-person, .cs-face.is-bug { perspective: 600px; }
+/* ===== 3D people: blocks for the body, arms, and legs, and a ball for the head ===== */
+.cs-face.is-person, .cs-face.is-bug { perspective: 700px; }
 .cs-face.is-person.talking, .cs-face.is-bug.talking { animation: none; }
-.cs-person { position: relative; width: 1.6em; height: 2.75em; font-size: clamp(54px, 12vw, 92px); transform-style: preserve-3d; transform: rotateY(var(--turn, 0deg)); transition: transform .8s ease; }
-.cs-person > *, .cs-person .head > *, .cs-person .body > * { position: absolute; display: block; transform-style: preserve-3d; }
-.cs-person .head { left: .36em; top: 0; width: .88em; height: .92em; border-radius: 50%; transform: translateZ(.06em);
-  background: radial-gradient(circle at 36% 32%, color-mix(in srgb, var(--skin), #fff 30%), var(--skin) 50%, color-mix(in srgb, var(--skin), #000 25%)); animation: head-bob 3s ease-in-out infinite; transform-origin: 50% 100%; }
-.cs-person .hair { inset: -.04em -.03em 50% -.03em; border-radius: .5em .5em .15em .15em; background: radial-gradient(circle at 40% 30%, color-mix(in srgb, var(--hair), #fff 25%), var(--hair) 60%); }
-.hair-bun .hair::after { content: ""; position: absolute; left: 50%; top: -.22em; width: .36em; height: .32em; margin-left: -.18em; border-radius: 50%; background: inherit; }
-.hair-pony .hair::after { content: ""; position: absolute; right: -.14em; top: .1em; width: .24em; height: .7em; border-radius: .12em; background: var(--hair); transform: rotate(18deg); }
-.hair-long .hair { bottom: 10%; border-radius: .5em .5em .2em .2em; }
-.hair-long .hair::after { content: ""; position: absolute; left: .02em; right: .02em; top: 40%; height: .5em; background: linear-gradient(90deg, var(--hair) 0 16%, transparent 16% 84%, var(--hair) 84%); }
-.hair-spiky .hair { top: -.16em; background: conic-gradient(from -90deg at 50% 100%, var(--hair) 0 180deg, transparent 0) , var(--hair); clip-path: polygon(0 100%, 0 40%, 12% 10%, 25% 35%, 38% 0, 52% 30%, 65% 0, 78% 32%, 90% 8%, 100% 40%, 100% 100%); }
-.hair-bald .hair { display: none; }
-.hair-short .hair { bottom: 62%; }
-.cs-person .eye { top: .46em; width: .1em; height: .13em; border-radius: 50%; background: #1b1b1b; animation: blink 4.2s infinite; transform: translateZ(.02em); }
-.cs-person .eye-l { left: .24em; } .cs-person .eye-r { right: .24em; }
+.cs-person { position: relative; width: 1.6em; height: 2.8em; font-size: clamp(54px, 12vw, 92px); transform-style: preserve-3d;
+  transform: rotateX(-6deg) rotateY(var(--turn, 0deg)); transition: transform .8s ease; animation: look-around 7s ease-in-out infinite; }
+@keyframes look-around { 0%, 100% { rotate: y -14deg; } 50% { rotate: y 14deg; } }
+.cs-person * { transform-style: preserve-3d; }
+/* A block: each side is placed in 3D around the middle. The sides and top are a little darker, like light from the front. */
+.blk { position: absolute; left: calc(var(--w) / -2); top: 0; width: var(--w); height: var(--h); }
+.blk > .side { position: absolute; left: 50%; top: 50%; background: var(--c); border-radius: .05em; backface-visibility: hidden; }
+.blk > .s-f, .blk > .s-bk { width: var(--w); height: var(--h); margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2); }
+.blk > .s-l, .blk > .s-r { width: var(--d); height: var(--h); margin: calc(var(--h) / -2) 0 0 calc(var(--d) / -2); box-shadow: inset 0 0 0 9em rgba(0, 0, 0, .22); }
+.blk > .s-t, .blk > .s-bt { width: var(--w); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--w) / -2); box-shadow: inset 0 0 0 9em rgba(255, 255, 255, .12); }
+.blk > .s-f { transform: translateZ(calc(var(--d) / 2)); box-shadow: inset .03em .03em .06em rgba(255, 255, 255, .25), inset -.03em -.04em .08em rgba(0, 0, 0, .2); }
+.blk > .s-bk { transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); box-shadow: inset 0 0 0 9em rgba(0, 0, 0, .3); }
+.blk > .s-l { transform: rotateY(-90deg) translateZ(calc(var(--w) / 2)); }
+.blk > .s-r { transform: rotateY(90deg) translateZ(calc(var(--w) / 2)); }
+.blk > .s-t { transform: rotateX(90deg) translateZ(calc(var(--h) / 2)); }
+.blk > .s-bt { transform: rotateX(-90deg) translateZ(calc(var(--h) / 2)); box-shadow: inset 0 0 0 9em rgba(0, 0, 0, .35); }
+.jnt { position: absolute; width: 0; height: 0; }
+.cs-person > .torso { left: .4em; top: .84em; }
+.cs-person > .torso > .s-f { display: flex; justify-content: center; }
+.cs-person .logo { margin-top: .5em; font: 900 .3em/1 var(--display); color: #7be08f; text-shadow: 0 .02em 0 #000; }
+.cs-person > .coat-tail { left: .37em; top: 1.7em; }
+.cs-person > .neck { left: .69em; top: .74em; }
+.shoe { transform: translateZ(.08em); }
+/* The head: a ball of skin, a cap of hair, and the face on the front */
+.cs-person .head { position: absolute; left: .35em; top: -.02em; width: .9em; height: .9em; animation: head-bob 3s ease-in-out infinite; transform-origin: 50% 100%; }
+.ball { position: absolute; inset: 0; }
+.ball > i { position: absolute; inset: 0; border-radius: 50%; }
+.skull > i { background: radial-gradient(circle at 40% 35%, color-mix(in srgb, var(--skin), #fff 22%), var(--skin) 55%, color-mix(in srgb, var(--skin), #000 18%)) !important; }
+.ball.hair { inset: -.04em; }
+.ball.bun { inset: auto; left: .28em; top: -.2em; width: .34em; height: .34em; }
+.ball.bun > i { background: var(--hair) !important; }
+.head > .pony { left: .45em; top: .2em; transform: translateZ(-.42em) rotateX(-20deg); }
+.head > .long { left: .45em; top: .3em; transform: translateZ(-.36em); }
+.head > .spike { left: calc(.45em + var(--x)); top: -.12em; transform: rotate(var(--r)); }
+.head > .brim { position: absolute; left: -.25em; top: -.08em; width: 1.4em; height: 1.4em; border-radius: 50%; background: radial-gradient(circle, #6e5228 0 40%, #8a6a3a 41%); transform: translateY(-.62em) rotateX(90deg) translateZ(.1em); }
+.head > .top-brim { left: -.12em; width: 1.14em; height: 1.14em; transform: translateY(-.5em) rotateX(90deg) translateZ(.14em); background: #151515; }
+.head > .crown { left: .45em; top: -.24em; }
+.head > .crown.tall { top: -.48em; }
+.face3d { position: absolute; inset: 0; transform: translateZ(.43em); }
+.face3d > i { position: absolute; display: block; }
+.cs-person .eye { top: .42em; width: .1em; height: .13em; border-radius: 50%; background: #1b1b1b; animation: blink 4.2s infinite; }
+.cs-person .eye-l { left: .25em; } .cs-person .eye-r { right: .25em; }
 .cs-person .eye::after { content: ""; position: absolute; left: 20%; top: 15%; width: 35%; height: 35%; border-radius: 50%; background: #fff; }
-@keyframes blink { 0%, 93%, 100% { transform: translateZ(.02em) scaleY(1); } 96% { transform: translateZ(.02em) scaleY(.1); } }
-.cs-person .cheek { top: .6em; width: .14em; height: .08em; border-radius: 50%; background: rgba(240, 110, 110, .35); }
+@keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+.cs-person .cheek { top: .58em; width: .14em; height: .08em; border-radius: 50%; background: rgba(240, 110, 110, .35); }
 .cs-person .cheek-l { left: .12em; } .cs-person .cheek-r { right: .12em; }
-.cs-person .mouth { left: 50%; top: .68em; width: .22em; height: .06em; margin-left: -.11em; border-radius: 0 0 .12em .12em; background: #7a2e2e; transform: translateZ(.02em); }
-.cs-face.talking .cs-person .mouth { animation: mouth .22s ease-in-out infinite alternate; }
-@keyframes mouth { from { height: .04em; } to { height: .14em; border-radius: .08em .08em .12em .12em; } }
-.cs-person .glasses { top: .4em; left: .14em; width: .26em; height: .2em; border: .03em solid #333; border-radius: 40%; box-shadow: .32em 0 0 -.03em transparent; }
+.cs-person .mouth { left: 50%; top: .64em; width: .22em; height: .06em; margin-left: -.11em; border-radius: 0 0 .12em .12em; background: #7a2e2e; }
+.cs-face.talking .cs-person .mouth { animation: mouth .2s ease-in-out infinite alternate; }
+@keyframes mouth { from { height: .04em; } to { height: .15em; border-radius: .08em .08em .12em .12em; } }
+.cs-person .glasses { top: .37em; left: .14em; width: .26em; height: .2em; border: .03em solid #333; border-radius: 40%; }
 .cs-person .glasses::after { content: ""; position: absolute; left: .3em; top: -.03em; width: .26em; height: .2em; border: .03em solid #333; border-radius: 40%; }
 .cs-person .glasses::before { content: ""; position: absolute; left: .22em; top: .07em; width: .1em; height: .03em; background: #333; }
-.cs-person .mustache { left: 50%; top: .6em; width: .36em; height: .1em; margin-left: -.18em; border-radius: .1em .1em .03em .03em; background: #3a3a3a; }
-.cs-person .hat-ranger { left: -.18em; right: -.18em; top: .05em; height: .14em; border-radius: 50%; background: #8a6a3a; }
-.cs-person .hat-ranger::after { content: ""; position: absolute; left: 28%; right: 28%; bottom: 50%; height: .3em; border-radius: .2em .2em 0 0; background: linear-gradient(90deg, #7a5a2c, #a07c46, #7a5a2c); box-shadow: inset 0 -.05em 0 #4a3a1c; }
-.cs-person .hat-top { left: -.08em; right: -.08em; top: .06em; height: .1em; border-radius: 50%; background: #111; }
-.cs-person .hat-top::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: 40%; height: .5em; background: linear-gradient(90deg, #111, #333, #111); box-shadow: inset 0 -.08em 0 #8e44ad; }
-.cs-person .body { left: .4em; top: .86em; width: .8em; height: .95em; border-radius: .32em .32em .14em .14em; transform: translateZ(0);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--shirt), #000 30%), var(--shirt) 30%, color-mix(in srgb, var(--shirt), #fff 18%) 45%, var(--shirt) 65%, color-mix(in srgb, var(--shirt), #000 30%)); animation: breathe 3s ease-in-out infinite; transform-origin: 50% 100%; }
-.has-coat .body { box-shadow: inset .2em 0 0 var(--coat), inset -.2em 0 0 var(--coat); }
-.has-coat .body::after { content: ""; position: absolute; left: -.02em; right: -.02em; top: 70%; height: .5em; background: linear-gradient(90deg, var(--coat) 0 26%, transparent 26% 74%, var(--coat) 74%); border-radius: 0 0 .08em .08em; }
-.cs-person .tie { left: 50%; top: .05em; width: .1em; height: .45em; margin-left: -.05em; background: var(--tie); clip-path: polygon(20% 0, 80% 0, 100% 80%, 50% 100%, 0 80%); }
-.cs-person .logo { left: 0; right: 0; top: .22em; text-align: center; font: 900 .3em/1 var(--display); color: #7be08f; text-shadow: 0 .02em 0 #000; }
-.cs-person .cape { left: .3em; top: .9em; width: 1em; height: 1.4em; border-radius: .1em .1em .3em .3em; background: linear-gradient(90deg, color-mix(in srgb, var(--cape), #000 30%), var(--cape)); transform: translateZ(-.15em); animation: cape 2.4s ease-in-out infinite; transform-origin: 50% 0; }
-@keyframes cape { 50% { transform: translateZ(-.15em) rotateX(-8deg) skewX(3deg); } }
-/* Arms: upper arm, forearm, and hand, each turning at its joint */
-.cs-person .arm { top: .92em; width: .2em; height: .46em; border-radius: .1em; background: var(--shirt); transform-origin: 50% .08em; }
-.has-coat .arm { background: var(--coat); }
-.cs-person .arm-l { left: .24em; transform: translateZ(-.1em) rotate(8deg); animation: arm-l 3s ease-in-out infinite; }
-.cs-person .arm-r { right: .24em; transform: translateZ(.12em) rotate(-8deg); animation: arm-r 3s ease-in-out infinite; }
-.cs-person .fore { position: absolute; left: 0; top: .38em; width: .2em; height: .42em; border-radius: .1em; background: inherit; transform-origin: 50% .06em; }
-.cs-person .hand { position: absolute; left: -.02em; bottom: -.12em; width: .24em; height: .24em; border-radius: 50%; background: radial-gradient(circle at 35% 35%, color-mix(in srgb, var(--skin), #fff 25%), var(--skin)); }
-.cs-person .leg { top: 1.72em; width: .26em; height: .5em; border-radius: .1em; background: linear-gradient(90deg, color-mix(in srgb, var(--pants), #000 25%), var(--pants), color-mix(in srgb, var(--pants), #000 25%)); transform-origin: 50% .06em; }
-.cs-person .leg-l { left: .5em; transform: translateZ(-.04em); } .cs-person .leg-r { right: .5em; transform: translateZ(.04em); }
-.cs-person .shin { position: absolute; left: 0; top: .44em; width: .26em; height: .5em; border-radius: .1em; background: inherit; transform-origin: 50% .04em; }
-.cs-person .shoe { position: absolute; left: -.04em; bottom: -.08em; width: .36em; height: .14em; border-radius: .1em .14em .04em .04em; background: #3a2a1e; }
-@keyframes head-bob { 50% { transform: translateZ(.06em) rotate(2deg) translateY(.01em); } }
-@keyframes breathe { 50% { transform: scale(1.015, 1.03); } }
-@keyframes arm-l { 50% { transform: translateZ(-.1em) rotate(12deg); } }
-@keyframes arm-r { 50% { transform: translateZ(.12em) rotate(-12deg); } }
-/* Talking: the hands move while they talk */
+.cs-person .mustache { left: 50%; top: .56em; width: .36em; height: .1em; margin-left: -.18em; border-radius: .1em .1em .03em .03em; background: #3a3a3a; }
+.cs-person > .cape { position: absolute; display: block; left: .3em; top: .9em; width: 1em; height: 1.45em; border-radius: .1em .1em .3em .3em; transform: translateZ(-.26em); animation: cape 2.4s ease-in-out infinite; transform-origin: 50% 0; }
+@keyframes cape { 50% { transform: translateZ(-.26em) rotateX(10deg); } }
+@keyframes head-bob { 50% { transform: rotate(2deg) translateY(.01em); } }
+/* Arms and legs turn at their joints. Arms rest a little out from the body. */
+.cs-person .arm-l { transform: rotate(8deg); animation: arm-l 3s ease-in-out infinite; }
+.cs-person .arm-r { transform: rotate(-8deg); animation: arm-r 3s ease-in-out infinite; }
+@keyframes arm-l { 50% { transform: rotate(12deg) rotateX(6deg); } }
+@keyframes arm-r { 50% { transform: rotate(-12deg) rotateX(6deg); } }
+/* Talking: the hands move toward you while they talk */
 .cs-face.talking .arm-r { animation: talk-arm-r 1.4s ease-in-out infinite; }
 .cs-face.talking .arm-r .fore { animation: talk-fore 1.4s ease-in-out infinite; }
 .cs-face.talking .arm-l { animation: talk-arm-l 2.1s ease-in-out infinite; }
 .cs-face.talking .arm-l .fore { animation: talk-fore-l 2.1s ease-in-out infinite; }
-@keyframes talk-arm-r { 0%, 100% { transform: translateZ(.12em) rotate(-20deg); } 50% { transform: translateZ(.12em) rotate(-45deg); } }
-@keyframes talk-fore { 0%, 100% { transform: rotate(-50deg); } 50% { transform: rotate(-95deg); } }
-@keyframes talk-arm-l { 0%, 100% { transform: translateZ(-.1em) rotate(10deg); } 50% { transform: translateZ(-.1em) rotate(30deg); } }
-@keyframes talk-fore-l { 0%, 100% { transform: rotate(10deg); } 50% { transform: rotate(60deg); } }
-/* Walking in: legs and arms swing, then a wave hello */
-.cs-actor.enter-left .leg-l, .cs-actor.enter-right .leg-l { animation: step .35s ease-in-out 2 alternate; }
-.cs-actor.enter-left .leg-r, .cs-actor.enter-right .leg-r { animation: step .35s ease-in-out 2 alternate-reverse; }
-.cs-actor.enter-left .shin, .cs-actor.enter-right .shin { animation: knee .35s ease-in-out 2 alternate; }
-.cs-actor.enter-left .arm-l, .cs-actor.enter-right .arm-l { animation: swing .35s ease-in-out 2 alternate-reverse; }
-.cs-actor.enter-left .arm-r, .cs-actor.enter-right .arm-r { animation: swing .35s ease-in-out 2 alternate, wave-arm 1.2s ease-in-out .7s; }
-.cs-actor.enter-left .arm-r .fore, .cs-actor.enter-right .arm-r .fore { animation: wave-hand .3s ease-in-out .7s 4 alternate; }
-@keyframes step { from { rotate: 28deg; } to { rotate: -28deg; } }
-@keyframes knee { from { rotate: 0deg; } to { rotate: 30deg; } }
-@keyframes swing { from { rotate: 25deg; } to { rotate: -25deg; } }
-@keyframes wave-arm { 0%, 100% { rotate: 0deg; } 15%, 85% { rotate: -150deg; } }
-@keyframes wave-hand { from { rotate: -20deg; } to { rotate: 25deg; } }
+@keyframes talk-arm-r { 0%, 100% { transform: rotate(-14deg) rotateX(15deg); } 50% { transform: rotate(-30deg) rotateX(35deg); } }
+@keyframes talk-fore { 0%, 100% { transform: rotateX(50deg); } 50% { transform: rotateX(85deg) rotate(-20deg); } }
+@keyframes talk-arm-l { 0%, 100% { transform: rotate(10deg); } 50% { transform: rotate(24deg) rotateX(25deg); } }
+@keyframes talk-fore-l { 0%, 100% { transform: rotateX(20deg); } 50% { transform: rotateX(60deg); } }
+/* Walking in: they turn sideways to walk (legs and arms swing), then turn to you and wave */
+.cs-actor.enter-left .cs-person, .cs-actor.enter-right .cs-person { animation: turn-walk .8s ease-out, look-around 7s ease-in-out .8s infinite; }
+@keyframes turn-walk { 0%, 70% { transform: rotateX(-6deg) rotateY(80deg); } 100% { transform: rotateX(-6deg) rotateY(var(--turn, 0deg)); } }
+.cs-actor.enter-left .leg-l, .cs-actor.enter-right .leg-l { animation: step .3s ease-in-out 2 alternate; }
+.cs-actor.enter-left .leg-r, .cs-actor.enter-right .leg-r { animation: step .3s ease-in-out 2 alternate-reverse; }
+.cs-actor.enter-left .shin, .cs-actor.enter-right .shin { animation: knee .3s ease-in-out 2 alternate; }
+.cs-actor.enter-left .arm-l, .cs-actor.enter-right .arm-l { animation: swing .3s ease-in-out 2 alternate-reverse; }
+.cs-actor.enter-left .arm-r, .cs-actor.enter-right .arm-r { animation: swing .3s ease-in-out 2 alternate, wave-arm 1.2s ease-in-out .8s; }
+.cs-actor.enter-left .arm-r .fore, .cs-actor.enter-right .arm-r .fore { animation: wave-hand .3s ease-in-out .8s 4 alternate; }
+@keyframes step { from { transform: rotateX(32deg); } to { transform: rotateX(-32deg); } }
+@keyframes knee { from { transform: rotateX(0deg); } to { transform: rotateX(-45deg); } }
+@keyframes swing { from { transform: rotateX(-30deg); } to { transform: rotateX(30deg); } }
+@keyframes wave-arm { 0%, 100% { transform: rotate(0deg); } 15%, 85% { transform: rotate(-155deg); } }
+@keyframes wave-hand { from { transform: rotate(-20deg); } to { transform: rotate(25deg); } }
 /* Jump and cheer: both arms go up */
-.cs-actor.jump .arm-l, .cs-actor.spin .arm-l { animation: cheer-l .6s ease-out forwards; }
-.cs-actor.jump .arm-r, .cs-actor.spin .arm-r { animation: cheer-r .6s ease-out forwards; }
+.cs-actor.jump .arm-l, .cs-actor.spin .arm-l { animation: cheer-l .7s ease-out forwards; }
+.cs-actor.jump .arm-r, .cs-actor.spin .arm-r { animation: cheer-r .7s ease-out forwards; }
 .cs-actor.jump .leg-l { animation: hop-leg .6s ease-out; } .cs-actor.jump .leg-r { animation: hop-leg .6s ease-out reverse; }
-@keyframes cheer-l { 40% { rotate: 150deg; } 100% { rotate: 10deg; } }
-@keyframes cheer-r { 40% { rotate: -150deg; } 100% { rotate: -10deg; } }
-@keyframes hop-leg { 40% { rotate: 14deg; } }
+@keyframes cheer-l { 40% { transform: rotate(150deg); } 100% { transform: rotate(10deg); } }
+@keyframes cheer-r { 40% { transform: rotate(-150deg); } 100% { transform: rotate(-10deg); } }
+@keyframes hop-leg { 40% { transform: rotateX(25deg); } }
 /* A question: a hand on the chin, and the head tilts */
-.cs-actor.tilt .arm-r { animation: none; transform: translateZ(.14em) rotate(-25deg); }
-.cs-actor.tilt .arm-r .fore { animation: none; transform: rotate(-140deg); }
-.cs-actor.tilt .head { animation: none; transform: translateZ(.06em) rotate(-10deg); }
+.cs-actor.tilt .arm-r { animation: none; transform: rotate(-18deg) rotateX(40deg); }
+.cs-actor.tilt .arm-r .fore { animation: none; transform: rotateX(130deg); }
+.cs-actor.tilt .head { animation: none; transform: rotate(-10deg); }
 /* Bugs that talk wiggle their legs, and lean back a little in 3D */
-.cs-face.is-bug .cs-art { transform: rotateX(18deg) rotateY(calc(var(--turn, 0deg) * .6)); transition: transform .8s; }
 .cs-face.is-bug .leg { transform-box: fill-box; animation: wiggle .5s ease-in-out infinite alternate; }
 .cs-face.is-bug .leg-l { transform-origin: 100% 50%; } .cs-face.is-bug .leg-r { transform-origin: 0 50%; }
 .cs-face.is-bug .leg-b { animation-delay: -.25s; }
 .cs-face.is-bug.talking .leg, .cs-actor[class*="enter"] .cs-face.is-bug .leg { animation-duration: .16s; }
 @keyframes wiggle { from { rotate: -12deg; } to { rotate: 12deg; } }
 @media (prefers-reduced-motion: reduce) {
-  .cs-person, .cs-person *, .cs-face.is-bug .leg, .cs-where.show, .prop-torch::before { animation: none !important; transition: none !important; }
+  .cs-person, .cs-person *, .cs-face.is-bug .leg, .bug3d, .cs-where.show, .prop-torch::before { animation: none !important; transition: none !important; }
   .cs-where.show { opacity: 1; }
 }
 /* The side walls go a little past the back wall, so there's never a gap in the corner */
@@ -1423,3 +1432,24 @@ body[data-screen="game"] #screens { padding-top: 14px; }
 .cs-room:has(.wall-marble) { background: #e6dccb; }
 .cs-room:has(.wall-glass) { background: #d6eef2; }
 .cs-room:has(.wall-hall) { background: #4a3280; }
+/* 3D bugs in cutscenes: the cartoon in thin layers, turning slowly so you can see it's solid */
+.bug3d { position: relative; width: 1em; height: 1em; transform-style: preserve-3d; transform: rotateX(18deg) rotateY(var(--turn, 0deg)); animation: look-around 6s ease-in-out infinite; }
+.bug3d > .cs-art { position: absolute; inset: 0; }
+
+
+/* Catching: the bug gets sucked into the Innva-Orb */
+.innva-orb .orb-lid { position: absolute; left: 0; right: 0; top: 0; height: 50%; overflow: hidden; transform-origin: 6% 100%; transition: transform .3s cubic-bezier(.3, 1.6, .5, 1); }
+.innva-orb .orb-lid svg { width: 100%; height: 200%; }
+.innva-orb.open .orb-lid { transform: rotate(-75deg) translate(-2px, -3px); }
+.innva-orb .orb-mouth { position: absolute; left: 8%; right: 8%; top: 40%; height: 20%; border-radius: 50%; background: radial-gradient(#fff, #3ddc84 45%, rgba(155, 93, 229, .5) 70%, transparent 72%); opacity: 0; transition: opacity .2s; }
+.innva-orb.open .orb-mouth { opacity: 1; animation: mouth-glow .25s ease-in-out infinite alternate; }
+@keyframes mouth-glow { to { transform: scale(1.15); filter: brightness(1.3); } }
+.innva-orb.open { filter: drop-shadow(0 0 12px rgba(61, 220, 132, .9)); }
+.innva-orb.gulp { animation: orb-gulp .45s ease-out; }
+@keyframes orb-gulp { 30% { transform: scale(1.35, .8); } 60% { transform: scale(.9, 1.15); } 100% { transform: none; } }
+.orb-beam { position: absolute; height: 80px; margin-top: -40px; transform-origin: 0 50%; pointer-events: none; z-index: 1; filter: blur(1px);
+  background: linear-gradient(90deg, rgba(220, 255, 235, .95), rgba(61, 220, 132, .6) 55%, rgba(155, 93, 229, .2));
+  clip-path: polygon(0 42%, 100% 0, 100% 100%, 0 58%); animation: beam-in .25s ease-out, beam-pulse .18s .25s ease-in-out infinite alternate; }
+@keyframes beam-in { from { clip-path: polygon(0 42%, 0 42%, 0 58%, 0 58%); } }
+@keyframes beam-pulse { to { opacity: .65; } }
+.orb-spark { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #d8ffe8; box-shadow: 0 0 8px 3px rgba(61, 220, 132, .8); pointer-events: none; z-index: 3; }
