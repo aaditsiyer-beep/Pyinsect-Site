@@ -10,7 +10,8 @@
 // Spanish and French are in the lists below. The other languages each have their own file in assets/i18n/
 // (zh.js, ja.js, ko.js, vi.js, ru.js, de.js), which adds { "English sentence": "translation" } to GAME_EXTRA.
 
-const GAME_LANGS = { en: "English", es: "Español", fr: "Français", de: "Deutsch", vi: "Tiếng Việt", ru: "Русский", zh: "中文（普通话）", ja: "日本語", ko: "한국어" };
+// Each language shows a flag in the menu (Spanish uses Mexico and French uses Canada, the closest to Oregon)
+const GAME_LANGS = { en: "🇬🇧 English", es: "🇲🇽 Español", fr: "🇨🇦 Français", de: "🇩🇪 Deutsch", vi: "🇻🇳 Tiếng Việt", ru: "🇷🇺 Русский", zh: "🇨🇳 中文（普通话）", ja: "🇯🇵 日本語", ko: "🇰🇷 한국어" };
 const GAME_LANG_INDEX = { es: 0, fr: 1 };   // the position of each language in the lists below
 // The name browsers use for each language (for fonts, dates, and read-aloud voices)
 const GAME_LANG_TAGS = { en: "en-US", es: "es-ES", fr: "fr-FR", de: "de-DE", vi: "vi-VN", ru: "ru-RU", zh: "zh-CN", ja: "ja-JP", ko: "ko-KR" };
