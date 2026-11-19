@@ -178,10 +178,10 @@ if (fs.existsSync("assets/game-i18n.js")) {
     if (!dict[en]) problems.push(`"${en}" is in assets/game.js but has no translation in assets/game-i18n.js`);
   }
   report("Game translations are complete", problems,
-    "add the sentence to assets/game-i18n.js with [Spanish, French] (and to assets/i18n/zh.js for Mandarin), and keep {curly bracket} words the same.");
+    "add the sentence to assets/game-i18n.js with [Spanish, French] (and to each language file in assets/i18n/), and keep {curly bracket} words the same.");
 }
 
-// 6. Game languages with their own file in assets/i18n/ (Mandarin): the same {names}, and every t("...") sentence
+// 6. Game languages with their own file in assets/i18n/ (Mandarin, Japanese, Korean, Vietnamese, Russian, German): the same {names}, and every t("...") sentence
 if (fs.existsSync("assets/i18n")) {
   const problems = [];
   const holes = text => (text.match(/\{\w+\}/g) || []).sort().join(" ");

@@ -1,4 +1,4 @@
-// Innvadex languages: English, Spanish, French, and Mandarin Chinese.
+// Innvadex languages: English, Spanish, French, German, Vietnamese, Russian, Mandarin Chinese, Japanese, and Korean.
 // The game writes every sentence in English and passes it through t(). t() looks the sentence
 // up here and shows it in the player's language. If a sentence is missing, it stays in English.
 //
@@ -7,13 +7,13 @@
 // puts numbers and names there. `node scripts/check.js` checks that nothing is missing.
 // Bug names, people's names (like Ranger Fern and Pip), and "Innvadex" stay the same in every language.
 //
-// Spanish and French are in the lists below. Mandarin has its own file, assets/i18n/zh.js, which adds
-// { "English sentence": "translation" } to GAME_EXTRA (more languages can be added the same way).
+// Spanish and French are in the lists below. The other languages each have their own file in assets/i18n/
+// (zh.js, ja.js, ko.js, vi.js, ru.js, de.js), which adds { "English sentence": "translation" } to GAME_EXTRA.
 
-const GAME_LANGS = { en: "English", es: "Español", fr: "Français", zh: "中文（普通话）" };
+const GAME_LANGS = { en: "English", es: "Español", fr: "Français", de: "Deutsch", vi: "Tiếng Việt", ru: "Русский", zh: "中文（普通话）", ja: "日本語", ko: "한국어" };
 const GAME_LANG_INDEX = { es: 0, fr: 1 };   // the position of each language in the lists below
 // The name browsers use for each language (for fonts, dates, and read-aloud voices)
-const GAME_LANG_TAGS = { en: "en-US", es: "es-ES", fr: "fr-FR", zh: "zh-CN" };
+const GAME_LANG_TAGS = { en: "en-US", es: "es-ES", fr: "fr-FR", de: "de-DE", vi: "vi-VN", ru: "ru-RU", zh: "zh-CN", ja: "ja-JP", ko: "ko-KR" };
 const GAME_EXTRA = {};   // filled in by the files in assets/i18n/
 let gameLang = "en";
 const langTag = () => GAME_LANG_TAGS[gameLang] || "en-US";

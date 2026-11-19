@@ -181,19 +181,21 @@ To add one, ask your AI helper to help you plan a new feature. It will use
   - [ ] The Story tab replays the intro.
   - [ ] Big text makes the game bigger.
 
-## Innvadex in Spanish, French, and Mandarin
+## Innvadex in 8 languages
 
 - **Status:** Building
-- **Asked by:** Aadit, 2026-10-12 (Hindi at first; on 2026-10-28 Aadit asked to swap Hindi for Mandarin)
-- **Who it's for:** People in Oregon (and anywhere) who read Spanish, French, or Mandarin Chinese better than English.
+- **Asked by:** Aadit, 2026-10-12 (Hindi at first; on 2026-10-28 Aadit asked to swap Hindi for Mandarin;
+  on 2026-11-18 Aadit added Vietnamese, Russian, Korean, German, and Japanese)
+- **Who it's for:** People in Oregon (and anywhere) who read another language better than English.
 - **Problem:** The game was only in English.
-- **Why it matters:** More people can play, learn about invasive bugs, and report them.
-- **Our idea:** A language menu (🌐 in ⚙️ Settings) with English, Español, Français, and 中文（普通话）.
-  Spanish and French are in `assets/game-i18n.js`, and Mandarin (Simplified Chinese) is in
-  `assets/i18n/zh.js`. Bug names and people's
-  names stay the same. The bug-photo part of the website is still English for now.
-- **Other ideas we talked about:** translating the whole website (maybe later). Vietnamese,
-  Cantonese, Russian, Korean, and German (we picked just Mandarin for now).
+- **Why it matters:** More people can play, learn about invasive bugs, and report them. Vietnamese,
+  Russian, Chinese, Korean, and Japanese are some of the most spoken languages in Oregon after English and Spanish.
+- **Our idea:** A language menu (🌐 in ⚙️ Settings) with English, Español, Français, Deutsch,
+  Tiếng Việt, Русский, 中文（普通话）, 日本語, and 한국어. Spanish and French are in
+  `assets/game-i18n.js`. Each other language has its own file in `assets/i18n/` (zh, ja, ko, vi, ru, de).
+  Bug names and people's names stay the same. Read aloud uses a voice for the language picked.
+  The bug-photo part of the website is still English for now.
+- **Other ideas we talked about:** translating the whole website (maybe later). Hindi and Cantonese.
 - **Done when:**
   - [ ] Picking a language changes the whole game, including cutscenes and battles.
   - [ ] The language is remembered after a reload.
