@@ -1957,6 +1957,8 @@ function sound(name) {
   if (loadGame().muted || !TUNES[name]) return;
   try {
     audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    // Chrome starts sound paused if the page plays it before you tap. This un-pauses it.
+    if (audio.state === "suspended") audio.resume();
     let t = audio.currentTime;
     for (const [freq, len] of TUNES[name]) {
       const osc = audio.createOscillator(), vol = audio.createGain();
@@ -2264,7 +2266,7 @@ function cutscene(slides) {
       const newSpeaker = i === 0 || slides[i - 1].who !== s.who;
       const words = t(s.text, s.vars).replaceAll("{name}", nick);
       const move = s.fly ? "fly-away" : newSpeaker ? (fromLeft ? "enter-left" : "enter-right")
-        : s.scene === "victory" ? "spin" : /[!！]$/.test(words) ? "jump" : /[?？]$/.test(words) ? "tilt" : "sway";
+        : /[!！]$/.test(words) ? "jump" : /[?？]$/.test(words) ? "tilt" : "sway";
       if (newSpeaker) { fromLeft = !fromLeft; aim(++shot); }
       // A person is built in 3D from parts, a bug that talks is its cartoon (who: "art:<species>"),
       // and anything else (like a truck) is an emoji
@@ -2281,7 +2283,7 @@ function cutscene(slides) {
         }
         else face.textContent = s.who;
         // Turn a little toward the middle of the room, like they're talking to you
-        face.style.setProperty("--turn", `${fromLeft ? -18 : 18}deg`);
+        face.style.setProperty("--turn", `${fromLeft ? -8 : 8}deg`);
       }
       react(move);
       if (s.sound) sound(s.sound);
@@ -2959,7 +2961,7 @@ function pickVoice(lang, who) {
 // Reads one sentence at a time, with a tiny pause between them, so it sounds more like a person.
 // Questions go up a little at the end, and exclamations are a little faster and brighter.
 // `done` runs when the talking stops (the cutscene uses it to stop moving the mouth).
-let speechId = 0, speechKeep = [], speechWaiting = null;
+let speechId = 0, speechKeep = [], speechWaiting = null, speechStatus = null, onSpeech = null;
 function speak(text, who, force, done) {
   if (!window.speechSynthesis || !(force || loadGame().readAloud)) return done?.();
   const id = ++speechId;
@@ -2978,11 +2980,15 @@ function speak(text, who, force, done) {
       const ask = /[?？]/.test(part), wow = /[!！]/.test(part);
       u.pitch = (style.pitch || 1) + (ask ? .08 : wow ? .05 : 0);
       u.rate = ((style.rate || 1) + (wow ? .04 : 0)) * .96;   // a little slower than normal sounds calmer and clearer
-      u.onstart = () => { started = true; };
+      u.onstart = () => { started = true; speechStatus = { ok: true, voice: voice?.name }; onSpeech?.(); };
       u.onerror = e => {
+        if (id !== speechId || e.error === "interrupted" || e.error === "canceled") return;
+        speechStatus = { ok: false, voice: voice?.name, why: e.error }; onSpeech?.();
         // Chrome won't talk until you've tapped the page once. Then it says this line.
-        if (e.error === "not-allowed" && id === speechId) speechWaiting = () => speak(text, who, force, done);
-        else if (k === parts.length - 1 && id === speechId) done?.();
+        if (e.error === "not-allowed") speechWaiting = () => speak(text, who, force, done);
+        // This voice didn't work: try the device's normal voice instead
+        else if (voice && !started) { speechSynthesis.cancel(); play(null); }
+        else if (k === parts.length - 1) done?.();
       };
       if (k === parts.length - 1) u.onend = () => { if (id === speechId) done?.(); };
       return u;
@@ -2998,7 +3004,10 @@ function speak(text, who, force, done) {
     setTimeout(() => { if (id === speechId && !started && !speechSynthesis.speaking && !speechWaiting) { speechSynthesis.cancel(); play(null); } }, 1500);
   }, 80);
 }
-for (const type of ["pointerdown", "keydown"]) addEventListener(type, () => { const again = speechWaiting; speechWaiting = null; again?.(); }, true);
+for (const type of ["pointerdown", "keydown"]) addEventListener(type, () => {
+  if (audio?.state === "suspended") audio.resume();
+  const again = speechWaiting; speechWaiting = null; again?.();
+}, true);
 const hush = () => { speechId++; speechWaiting = null; window.speechSynthesis?.cancel(); };
 
 // ---- the certificate ----
@@ -3374,6 +3383,18 @@ function openSettings() {
     tryBtn.type = "button"; tryBtn.onclick = tryIt;
     vPick.append("🎙️ ", vSel);
     items.push(vPick, tryBtn);
+  }
+  // What happened when it last tried to talk, so we can tell why there's no sound
+  if (window.speechSynthesis) {
+    const status = el("p", "muted voice-status");
+    status.setAttribute("aria-live", "polite");
+    const show = () => {
+      const st = speechStatus;
+      status.textContent = `${t("Voices found: {n}", { n: voices.length })}${st ? ` · ${st.ok ? `✅ ${t("Talking")}` : `❌ ${t("No sound")} (${st.why})`}${st.voice ? ` · ${st.voice}` : ""}` : ""}`;
+    };
+    onSpeech = show; show();
+    if (list.length < 2) { const tryBtn = el("button", "btn", `▶ ${t("Try it")}`); tryBtn.type = "button"; tryBtn.onclick = () => speak(t("Hi! I'm Professor Hazel. Let's find some bugs!"), "Professor Hazel", true); items.push(tryBtn); }
+    items.push(status);
   }
   const action = (text, fn) => { const b = el("button", "btn", text); b.type = "button"; b.onclick = () => { closePopup(); fn(); }; return b; };
   items.push(action(`✏️ ${t("Your trainer card")}`, () => editTrainer(false)), action(`❓ ${t("How to play")}`, showInstructions));

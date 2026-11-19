@@ -1134,4 +1134,7 @@ const GAME_I18N = {
   "Voice": ["Voz", "Voix"],
   "Try it": ["Pruébala", "Essaie"],
   "Hi! I'm Professor Hazel. Let's find some bugs!": ["¡Hola! Soy la profesora Hazel. ¡Vamos a buscar insectos!", "Salut ! Je suis la professeure Hazel. Allons trouver des insectes !"],
+  "Voices found: {n}": ["Voces encontradas: {n}", "Voix trouvées : {n}"],
+  "Talking": ["Hablando", "Ça parle"],
+  "No sound": ["Sin sonido", "Pas de son"],
 };

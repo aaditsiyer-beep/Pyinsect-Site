@@ -939,4 +939,7 @@ GAME_EXTRA.zh = {
   "Voice": "声音",
   "Try it": "试一试",
   "Hi! I'm Professor Hazel. Let's find some bugs!": "你好！我是黑兹尔教授。我们去找虫子吧！",
+  "Voices found: {n}": "找到的声音：{n}",
+  "Talking": "正在说话",
+  "No sound": "没有声音",
 };

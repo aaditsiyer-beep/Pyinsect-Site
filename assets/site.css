@@ -566,7 +566,7 @@ input[type=file] { display: none; }
 @keyframes cs-jump { 0% { transform: scale(1, .85); } 40% { transform: translateY(-50px) scale(.95, 1.08); } 70% { transform: translateY(0) scale(1.08, .92); } 100% { transform: none; } }
 .cs-actor.tilt { animation: cs-tilt 1.2s ease-in-out, bob 2.4s ease-in-out 1.2s infinite; }
 @keyframes cs-tilt { 30%, 70% { transform: rotate(-14deg) translateX(-6px); } }
-.cs-actor.sway { animation: cs-sway 2.4s ease-in-out infinite; }
+.cs-actor.sway { animation: bob 2.4s ease-in-out infinite; }
 @keyframes cs-sway { 25% { transform: rotate(-5deg) translateX(-8px); } 75% { transform: rotate(5deg) translateX(8px); } }
 .cs-actor.spin { animation: cs-spin .9s ease-in-out, bob 2.4s ease-in-out .9s infinite; }
 @keyframes cs-spin { 0% { transform: none; } 50% { transform: translateY(-40px) rotate(180deg) scale(1.1); } 100% { transform: rotate(360deg); } }
@@ -1307,8 +1307,7 @@ body[data-screen="game"] #screens { padding-top: 14px; }
 .cs-face.is-person, .cs-face.is-bug { perspective: 700px; }
 .cs-face.is-person.talking, .cs-face.is-bug.talking { animation: none; }
 .cs-person { position: relative; width: 1.6em; height: 2.8em; font-size: clamp(54px, 12vw, 92px); transform-style: preserve-3d;
-  transform: rotateX(-6deg) rotateY(var(--turn, 0deg)); transition: transform .8s ease; animation: look-around 7s ease-in-out infinite; }
-@keyframes look-around { 0%, 100% { rotate: y -14deg; } 50% { rotate: y 14deg; } }
+  transform: rotateX(-6deg) rotateY(var(--turn, 0deg)); transition: transform .8s ease; }
 .cs-person * { transform-style: preserve-3d; }
 /* A block: each side is placed in 3D around the middle. The sides and top are a little darker, like light from the front. */
 .blk { position: absolute; left: calc(var(--w) / -2); top: 0; width: var(--w); height: var(--h); }
@@ -1377,8 +1376,7 @@ body[data-screen="game"] #screens { padding-top: 14px; }
 @keyframes talk-arm-l { 0%, 100% { transform: rotate(10deg); } 50% { transform: rotate(24deg) rotateX(25deg); } }
 @keyframes talk-fore-l { 0%, 100% { transform: rotateX(20deg); } 50% { transform: rotateX(60deg); } }
 /* Walking in: they turn sideways to walk (legs and arms swing), then turn to you and wave */
-.cs-actor.enter-left .cs-person, .cs-actor.enter-right .cs-person { animation: turn-walk .8s ease-out, look-around 7s ease-in-out .8s infinite; }
-@keyframes turn-walk { 0%, 70% { transform: rotateX(-6deg) rotateY(80deg); } 100% { transform: rotateX(-6deg) rotateY(var(--turn, 0deg)); } }
+.cs-actor.enter-left .cs-person, .cs-actor.enter-right .cs-person { animation: none; }
 .cs-actor.enter-left .leg-l, .cs-actor.enter-right .leg-l { animation: step .3s ease-in-out 2 alternate; }
 .cs-actor.enter-left .leg-r, .cs-actor.enter-right .leg-r { animation: step .3s ease-in-out 2 alternate-reverse; }
 .cs-actor.enter-left .shin, .cs-actor.enter-right .shin { animation: knee .3s ease-in-out 2 alternate; }
@@ -1433,7 +1431,7 @@ body[data-screen="game"] #screens { padding-top: 14px; }
 .cs-room:has(.wall-glass) { background: #d6eef2; }
 .cs-room:has(.wall-hall) { background: #4a3280; }
 /* 3D bugs in cutscenes: the cartoon in thin layers, turning slowly so you can see it's solid */
-.bug3d { position: relative; width: 1em; height: 1em; transform-style: preserve-3d; transform: rotateX(18deg) rotateY(var(--turn, 0deg)); animation: look-around 6s ease-in-out infinite; }
+.bug3d { position: relative; width: 1em; height: 1em; transform-style: preserve-3d; transform: rotateX(18deg) rotateY(var(--turn, 0deg)); }
 .bug3d > .cs-art { position: absolute; inset: 0; }
 
 
