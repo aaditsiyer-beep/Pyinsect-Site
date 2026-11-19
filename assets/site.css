@@ -1451,3 +1451,8 @@ body[data-screen="game"] #screens { padding-top: 14px; }
 @keyframes beam-in { from { clip-path: polygon(0 42%, 0 42%, 0 58%, 0 58%); } }
 @keyframes beam-pulse { to { opacity: .65; } }
 .orb-spark { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #d8ffe8; box-shadow: 0 0 8px 3px rgba(61, 220, 132, .8); pointer-events: none; z-index: 3; }
+/* The replay after a catch: the cartoon bug gets sucked into the orb */
+.catch-replay { height: 170px; margin: 4px 0 8px; }
+.replay-bug { left: calc(50% - 70px); top: 14px; width: 80px; height: 80px; border: 0; border-radius: 0; overflow: visible; background: none; box-shadow: none; }
+.replay-bug .bug-art { display: block; width: 100%; height: 100%; }
+.replay-bug .bug-art svg { width: 100%; height: 100%; }

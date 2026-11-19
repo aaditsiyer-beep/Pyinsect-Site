@@ -1571,6 +1571,25 @@ async function suckIn(arena, bug, jar, x, y) {
   jar.classList.remove("gulp");
 }
 
+// On the screen right after a catch: the bug's cartoon gets sucked into an Innva-Orb, then click!
+function catchReplay(species) {
+  const box = el("div", "arena catch-replay"), bug = el("div", "wild-bug replay-bug");
+  box.setAttribute("aria-hidden", "true");
+  bug.append(bugArt(species));
+  box.append(bug);
+  setTimeout(async () => {
+    if (!box.isConnected) return;
+    const jar = makeOrb();
+    box.append(jar);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { bug.remove(); jar.style.left = "50%"; jar.style.top = "50%"; jar.classList.add("landed"); return; }
+    const [x, y] = bugCenter(box, bug);
+    await suckIn(box, bug, jar, x, y);
+    jar.classList.add("clicked");
+    sound("click");
+  }, 350);
+  return box;
+}
+
 // ---------- the minigame ----------
 // The bug (the player's own photo) hops around the box. Tap it 3 times before time runs out.
 function minigame(species, photo) {
@@ -1699,7 +1718,7 @@ function encounter(species, photo) {
     justCaught = null;
     confetti();
 
-    await new Promise(r => { popupDone = r; openPopup([el("h2", null, t("Gotcha! +{pts} points", { pts })), ...extra, factCard(species, g.caught[species])],
+    await new Promise(r => { popupDone = r; openPopup([el("h2", null, t("Gotcha! +{pts} points", { pts })), catchReplay(species), ...extra, factCard(species, g.caught[species])],
       [["Open Innvadex", true, () => { goGame(); setTimeout(() => $("dexGrid").scrollIntoView({ behavior: "smooth", block: "center" }), 100); }], ["Keep playing", false]]); });
     await playQueued();
   });
