@@ -618,9 +618,20 @@ To add one, ask your AI helper to help you plan a new feature. It will use
 - **Why it matters:** Short, interactive cutscenes keep people paying attention, and a cartoon
   that looks like the real bug helps people recognize it outside.
 - **Our idea:**
-  - **3D cutscenes:** every cutscene happens in a 3D classroom at "Pyinsect University", with a
-    tiled floor, windows, a bookshelf, ceiling lights, and a big screen that shows the place in
-    the story. The camera turns a little toward whoever is talking.
+  - **3D cutscenes:** each cutscene happens in its own 3D place (asked by Aadit, 2026-11-18):
+    the intro in a classroom at "Pyinsect University", How to play in a practice meadow, your
+    first catch in a greenhouse, your first Legendary in a bug museum, rank-ups at a fire lookout,
+    the ending on a stage, Team Tangle at their hideout, a campground, a rest stop, a shipping port,
+    and Tangle Tower, and each forest in its own place. A sign shows where you are. The camera turns
+    a little toward whoever is talking.
+  - **3D characters:** people have a head, body, arms, and legs, and turn in 3D. They walk in,
+    move their hands when they talk, wave, jump, and cheer. Their mouth moves and they blink.
+    Bug characters (like Pip) wiggle their legs.
+  - **Natural voices:** read aloud picks the most natural voice on the device (not robotic ones),
+    reads one sentence at a time with small pauses, and changes its tone for questions and
+    exclamations. Characters get different voices when the device has them. Settings has a
+    **Voice** picker with a "Try it" button, so you can choose the voice you like best.
+    (The voice comes from your device, so how natural it sounds depends on the device.)
   - **Shorter:** most cutscenes are 2 to 5 slides now, and Team Tangle's motto plays only once.
   - **Interactive:** quiz questions with answer buttons (a wrong answer explains why), and a bug
     to tap and catch in How to play.
@@ -629,7 +640,9 @@ To add one, ask your AI helper to help you plan a new feature. It will use
     the real bug (colors, spots, stripes, wings, and antennae). Pip is a cartoon western bumble bee.
     In "Where's the Bug?", the other hiding bugs are cartoons too, so you have to find the right one.
 - **Done when:**
-  - [ ] Every cutscene shows the 3D classroom.
+  - [ ] Every cutscene shows its own 3D place, with a sign that says where it is.
+  - [ ] People in cutscenes move their arms and legs, and their mouth moves when they talk.
+  - [ ] Read aloud uses a natural voice when the device has one, and the Voice picker changes it.
   - [ ] A quiz needs the right answer before Next shows up, and the tap practice catches a bug.
   - [ ] Read aloud is on for new and old players.
   - [ ] Every bug in the game has its own cartoon.

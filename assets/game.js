@@ -342,24 +342,24 @@ const PIP = { who: "art:Western bumble bee", name: "Pip" };   // Professor Hazel
 const INTRO = [
   { scene: "lab",    ...HAZEL, text: "Hi there! I'm Professor Hazel, and I study insects here in Oregon." },
   { scene: "lab",    ...PIP,   text: "Bzz! And I'm Pip, a western bumble bee. I'm native here. My family has lived in Oregon for a very, very long time!" },
-  { scene: "danger", who: "🪲", name: "Uh oh!", text: "But some bugs came from far away. They're called invasive species. Here, they have no natural enemies to keep them in check." },
-  { scene: "danger", who: "🚚", name: "How do they get here?", text: "They hitchhike! They hide in firewood, shipping crates, plants, and even on cars." },
+  { scene: "lab", screen: "danger", who: "art:agrilus_planipennis", name: "Uh oh!", text: "But some bugs came from far away. They're called invasive species. Here, they have no natural enemies to keep them in check." },
+  { scene: "lab", screen: "danger", who: "🚚", name: "How do they get here?", text: "They hitchhike! They hide in firewood, shipping crates, plants, and even on cars." },
   { scene: "lab",    ...HAZEL, text: "That's where you come in, {name}! Here's your very own Innvadex." },
   { scene: "lab",    ...HAZEL, text: "Snap photos of bugs. If one is invasive, catch it! If it isn't, leave it be." },
-  { scene: "forest", ...PIP,   text: "Quick quiz, {name}! You find a bug that isn't invasive. What do you do?",
+  { scene: "lab",    ...PIP,   text: "Quick quiz, {name}! You find a bug that isn't invasive. What do you do?",
     ask: [{ text: "Leave it be", right: true }, { text: "Catch it" }],
     yes: "That's right! Native bugs help nature, so we leave them be.", no: "Not quite! We only catch invasive bugs. Native bugs help nature." },
-  { scene: "forest", ...PIP,   text: "I'll be cheering for you the whole way. Let's go, {name}!" },
+  { scene: "lab",    ...PIP,   text: "I'll be cheering for you the whole way. Let's go, {name}!" },
 ];
 // The first visit uses a short version of the intro. The whole story is in Settings → Watch intro.
 const INTRO_SHORT = [INTRO[0], INTRO[2], INTRO[5], INTRO[6], INTRO[7]];
 const FIRST_CATCH = [
-  { scene: "victory", ...HAZEL, text: "You caught your first invasive bug, {name}! It's in your Innvadex now." },
-  { scene: "lab",     ...HAZEL, text: "Tap it in your Innvadex to read its fact card. Knowing your bugs makes you a better Bug Ranger!" },
+  { scene: "greenhouse", ...HAZEL, text: "You caught your first invasive bug, {name}! It's in your Innvadex now." },
+  { scene: "greenhouse",     ...HAZEL, text: "Tap it in your Innvadex to read its fact card. Knowing your bugs makes you a better Bug Ranger!" },
 ];
 const FIRST_LEGENDARY = [
-  { scene: "victory", who: "👑", name: "Legendary!", text: "Whoa! You caught a Legendary bug: the {bug}!" },
-  { scene: "lab",     ...HAZEL, text: "Legendary bugs do the most harm. Experts really want to know where they are, so your report is a big deal!" },
+  { scene: "museum", who: "👑", name: "Legendary!", text: "Whoa! You caught a Legendary bug: the {bug}!" },
+  { scene: "museum",     ...HAZEL, text: "Legendary bugs do the most harm. Experts really want to know where they are, so your report is a big deal!" },
 ];
 // What Professor Hazel says when your rank goes up
 const RANK_TALK = {
@@ -377,11 +377,11 @@ const RANK_TALK = {
   "Guardian of Oregon": "Guardian of Oregon! Like the beaver, our state animal, you work hard to protect our land. Thank you, {name}!",
 };
 const FINALE = [
-  { scene: "champion", who: "🦸", name: "Champion Juniper", text: "From the coast to the mountains, you proved you can protect Oregon. You are the new Oregon Champion!" },
-  { scene: "victory",  ...HAZEL, text: "{name}, I'm so proud of you. You've learned so much about invasive species." },
-  { scene: "lab",      ...HAZEL, text: "Keep finding them. Every real report helps experts protect nature. Thank you, Champion!" },
-  { scene: "victory",  ...HAZEL, text: "Open the Badges tab to print your Forest Protector certificate!" },
-  { scene: "forest",   ...PIP,   text: "See you on the next adventure, {name}! Bzz!" },
+  { scene: "ceremony", who: "🦸", name: "Champion Juniper", text: "From the coast to the mountains, you proved you can protect Oregon. You are the new Oregon Champion!" },
+  { scene: "ceremony",  ...HAZEL, text: "{name}, I'm so proud of you. You've learned so much about invasive species." },
+  { scene: "ceremony",      ...HAZEL, text: "Keep finding them. Every real report helps experts protect nature. Thank you, Champion!" },
+  { scene: "ceremony",  ...HAZEL, text: "Open the Badges tab to print your Forest Protector certificate!" },
+  { scene: "ceremony",   ...PIP,   text: "See you on the next adventure, {name}! Bzz!" },
 ];
 
 // Cutscenes wait in line until the pop-ups are closed, then play one after another
@@ -411,9 +411,9 @@ function checkUnlocks(g) {
     if (!tangleOpen(g, i) || g.unlockSeen.includes(id) || g.tangle.includes(sc.id)) return;
     g.unlockSeen.push(id);
     queueScene(i === 0
-      ? [{ scene: "lab", ...HAZEL, text: "Uh oh, {name}. A sneaky group called Team Tangle is spreading invasive bugs on purpose!" },
-         { scene: "lab", ...HAZEL, text: "Find them in the Battle tab, and stop their scheme!" }]
-      : [{ scene: "tangle", ...BRAMBLE, text: "Ha ha! Team Tangle has a new plan: {scheme}! Come stop us if you can!", vars: { scheme: t(sc.name) }, sound: "tangle" }]);
+      ? [{ scene: "station", ...HAZEL, text: "Uh oh, {name}. A sneaky group called Team Tangle is spreading invasive bugs on purpose!" },
+         { scene: "station", ...HAZEL, text: "Find them in the Battle tab, and stop their scheme!" }]
+      : [{ scene: "hideout", ...BRAMBLE, text: "Ha ha! Team Tangle has a new plan: {scheme}! Come stop us if you can!", vars: { scheme: t(sc.name) }, sound: "tangle" }]);
   });
 }
 
@@ -453,12 +453,12 @@ const season = () => SEASONS.find(se => se.months.includes(new Date().getMonth()
 // real way bugs spread, and what people do to stop it. They always lose in the end, and they
 // never really take your bugs.
 const BRAMBLE = { who: "🦹‍♀️", name: "Bramble" }, THISTLE = { who: "🦹‍♂️", name: "Thistle" };
-const SQUAWK = { who: "🐦", name: "Squawk" };   // their pet European starling, an invasive bird
+const SQUAWK = { who: "art:Squawk", name: "Squawk" };   // their pet European starling, an invasive bird
 const BURDOCK = { who: "🕴️", name: "Boss Burdock" };
 const TANGLE_MOTTO = [
-  { scene: "tangle", ...BRAMBLE, text: "Bugs in the firewood, bugs on the truck!" },
-  { scene: "tangle", ...THISTLE, text: "We're Team Tangle! We'll tangle them all!" },
-  { scene: "tangle", ...SQUAWK, text: "Squawk! That's right! I'm an invasive starling, too!", sound: "tangle" },
+  { scene: "hideout", ...BRAMBLE, text: "Bugs in the firewood, bugs on the truck!" },
+  { scene: "hideout", ...THISTLE, text: "We're Team Tangle! We'll tangle them all!" },
+  { scene: "hideout", ...SQUAWK, text: "Squawk! That's right! I'm an invasive starling, too!", sound: "tangle" },
 ];
 // When they lose, they fly away in their firewood truck
 const TANGLE_BLAST_OFF = [
@@ -471,10 +471,10 @@ const TANGLE = [
   { id: "firewood", emoji: "🪵", name: "The Firewood Scheme", gyms: 0, level: 1, bugLevel: 1, reward: 60,
     team: ["anisandrus_dispar", "xyleborus_monographus", "agrilus_planipennis"],
     plan: [
-      { scene: "forest", ...HAZEL, text: "{name}, come quick! Someone is loading a big truck with firewood near the campground." },
+      { scene: "campground", ...HAZEL, text: "{name}, come quick! Someone is loading a big truck with firewood near the campground." },
       "motto",
-      { scene: "tangle", ...THISTLE, text: "Our plan: drive this firewood all over Oregon! The beetles hiding inside will move into every forest!" },
-      { scene: "tangle", ...PIP, text: "Quick, {name}! What's the rule for firewood?",
+      { scene: "campground", ...THISTLE, text: "Our plan: drive this firewood all over Oregon! The beetles hiding inside will move into every forest!" },
+      { scene: "campground", ...PIP, text: "Quick, {name}! What's the rule for firewood?",
         ask: [{ text: "Buy it where you burn it", right: true }, { text: "Take it with you on trips" }],
         yes: "Yes! Moving firewood spreads tree-killing bugs, so buy it where you burn it.", no: "Nope! That's exactly how bugs spread. Try again!" },
     ],
@@ -534,8 +534,8 @@ const BUDDIES = {
 };
 // What happens after you beat Boss Burdock for the first time
 const SQUAWK_JOINS = [
-  { scene: "forest", ...SQUAWK, text: "Squawk! Wait, {name}! Can I come with you? I want to help protect forests now!" },
-  { scene: "victory", ...SQUAWK, text: "Squawk joined you as your Bug Buddy! Squawk cheers for your bugs in battles.", sound: "badge" },
+  { scene: "tower", ...SQUAWK, text: "Squawk! Wait, {name}! Can I come with you? I want to help protect forests now!" },
+  { scene: "tower", ...SQUAWK, text: "Squawk joined you as your Bug Buddy! Squawk cheers for your bugs in battles.", sound: "badge" },
 ];
 const BUDDY_STAGES = [[0, "Egg"], [40, "Baby"], [150, "Grown-up"], [400, "Super"]];
 const BUDDY_TIPS = [
@@ -804,7 +804,7 @@ function progress(g, ev) {
   const rank = rankOf(g.points);
   if (rank[2] !== rankBefore) {
     lines.push(`${rank[1]} ${t("Rank up! Your new rank: {rank}", { rank: t(rank[2]) })}`);
-    if (RANK_TALK[rank[2]]) queueScene([{ scene: "victory", ...HAZEL, text: RANK_TALK[rank[2]] }]);
+    if (RANK_TALK[rank[2]]) queueScene([{ scene: "lookout", ...HAZEL, text: RANK_TALK[rank[2]] }]);
   }
   g.rankSeen = rank[2];
   if (g.buddy && buddyStage(g) > g.buddy.seen) {
@@ -867,8 +867,9 @@ const svgArt = {};   // drawings are made once, then reused
 const eyes = (x, y, r, gap, iris = "#1b1b1b") => [-1, 1].map(s =>
   `<circle cx="${x + s * gap}" cy="${y}" r="${r}" fill="#fff" stroke="#1b1b1b" stroke-width="1"/><circle cx="${x + s * gap + s * .3}" cy="${y + .6}" r="${r * .55}" fill="${iris}"/><circle cx="${x + s * gap + s * .3 - .8}" cy="${y - .4}" r="${r * .2}" fill="#fff"/>`).join("");
 // Six legs, three on each side
+// (Each leg has a class, so cutscene bugs can wiggle them: legs "a" and "b" take turns, like a real bug walking)
 const legs = (ys, reach, color, width = 2.2) => ys.map((y, i) => [-1, 1].map(s =>
-  `<path d="M${s * 4} ${y} q ${s * reach * .55} ${-3 + i * 3} ${s * reach} ${-6 + i * 8}" stroke="${color}" stroke-width="${width}" fill="none" stroke-linecap="round"/>`).join("")).join("");
+  `<path class="leg leg-${s < 0 ? "l" : "r"} leg-${(i + (s < 0 ? 0 : 1)) % 2 ? "b" : "a"}" d="M${s * 4} ${y} q ${s * reach * .55} ${-3 + i * 3} ${s * reach} ${-6 + i * 8}" stroke="${color}" stroke-width="${width}" fill="none" stroke-linecap="round"/>`).join("")).join("");
 // Two antennae from the head (banded = black and white stripes, like the Asian longhorned beetle)
 function antennae(y, len, color, banded) {
   return [-1, 1].map(s => {
@@ -1229,16 +1230,16 @@ function showFact(species, n, spots = []) {
 
 // How to play: a short cutscene with Professor Hazel and Pip
 const HOW_TO_PLAY = [
-  { scene: "lab",     ...HAZEL, text: "Here's how to play, {name}!" },
-  { scene: "lab",     ...HAZEL, text: "Tap the camera at the top of the Game screen, and point it at a bug. Its name shows at the top." },
-  { scene: "forest",  ...PIP,   text: "Let's practice! Tap the beetle 3 times to catch it.", tap: "popillia_japonica", got: "Gotcha! That's how you catch a bug in the game." },
-  { scene: "forest",  ...PIP,   text: "If it isn't invasive, leave it be. You still get protector points!" },
-  { scene: "lab",     ...HAZEL, text: "Do the daily challenge and today's minigame for bonus points." },
-  { scene: "victory", ...HAZEL, text: "Start a monthly challenge by connecting the bugs in the shape shown. Finish it to give its badge color!" },
-  { scene: "forest",  ...PIP,   text: "Catch the same bug again and again to level it up. Every 3 catches is one more level, all the way to Level 10!" },
-  { scene: "mthood",  ...HAZEL, text: "Battle trainers and the {n} forests with the bugs you caught, then face the Oregon Champion!", vars: { n: GYMS.length - 1 } },
-  { scene: "danger",  ...PIP,   text: "Don't touch bugs with bare hands. Some sting or bite." },
-  { scene: "forest",  ...PIP,   text: "I'll be cheering for you the whole way. Let's go, {name}!" },
+  { scene: "meadow",     ...HAZEL, text: "Here's how to play, {name}!" },
+  { scene: "meadow",     ...HAZEL, text: "Tap the camera at the top of the Game screen, and point it at a bug. Its name shows at the top." },
+  { scene: "meadow",  ...PIP,   text: "Let's practice! Tap the beetle 3 times to catch it.", tap: "popillia_japonica", got: "Gotcha! That's how you catch a bug in the game." },
+  { scene: "meadow",  ...PIP,   text: "If it isn't invasive, leave it be. You still get protector points!" },
+  { scene: "meadow",     ...HAZEL, text: "Do the daily challenge and today's minigame for bonus points." },
+  { scene: "meadow", ...HAZEL, text: "Start a monthly challenge by connecting the bugs in the shape shown. Finish it to give its badge color!" },
+  { scene: "meadow",  ...PIP,   text: "Catch the same bug again and again to level it up. Every 3 catches is one more level, all the way to Level 10!" },
+  { scene: "meadow",  ...HAZEL, text: "Battle trainers and the {n} forests with the bugs you caught, then face the Oregon Champion!", vars: { n: GYMS.length - 1 } },
+  { scene: "meadow",  ...PIP,   text: "Don't touch bugs with bare hands. Some sting or bite." },
+  { scene: "meadow",  ...PIP,   text: "I'll be cheering for you the whole way. Let's go, {name}!" },
 ];
 const showInstructions = () => cutscene(HOW_TO_PLAY);
 
@@ -1866,12 +1867,12 @@ function battle(foe, gym) {
     if (foe.champion) return cutscene(FINALE).then(result);
     const next = GYMS[GYMS.indexOf(foe) + 1];
     cutscene([
-      { scene: "victory", who: foe.emoji, name: foe.badge, text: "You got the {badge}! That's {n} of {total} forest badges.",
+      { scene: foe.id, who: foe.face, name: foe.leader, text: "You got the {badge}! That's {n} of {total} forest badges.",
         vars: { badge: t(foe.badge), n: loadGame().gyms.filter(id => GYMS.some(gy => gy.id === id && !gy.champion)).length, total: GYMS.length - 1 } },
       { scene: foe.id, who: foe.face, name: foe.leader, text: "One more thing, a real-world tip: {tip}", vars: { tip: t(foe.tip) } },
       next.champion
-        ? { scene: next.id, ...HAZEL, text: "You have all {n} forest badges! There's only one battle left: the Oregon Champion.", vars: { n: GYMS.length - 1 } }
-        : { scene: next.id, ...HAZEL, text: "Next stop: {place}. {leader} is waiting for you there!", vars: { place: t(next.place), leader: next.leader } },
+        ? { scene: foe.id, ...HAZEL, text: "You have all {n} forest badges! There's only one battle left: the Oregon Champion.", vars: { n: GYMS.length - 1 } }
+        : { scene: foe.id, ...HAZEL, text: "Next stop: {place}. {leader} is waiting for you there!", vars: { place: t(next.place), leader: next.leader } },
     ]).then(result);
   }
 
@@ -1957,6 +1958,135 @@ function confetti() {
   setTimeout(() => box.remove(), 2600);
 }
 
+// ---------- cutscene places and 3D people ----------
+// Each cutscene happens in its own place. A place is a 3D box: a floor, a back wall, two side walls,
+// and (indoors) a ceiling. Outside, the walls are sky with hills, mountains, trees, or the sea far away.
+// Props stand on the floor at a spot: [thing, left/right (-.5 to .5), how far back (0 to 1), size in px].
+// A thing is an emoji, "art:<species>" for a cartoon bug, or "css:<name>" for a drawn prop.
+const SCENE_PLACES = {
+  lab:        { name: "Pyinsect University · Insect Lab", classroom: true },
+  meadow:     { name: "Practice Meadow", sky: "linear-gradient(180deg, #8fd0f5 0%, #dff3fb 100%)", far: "hills", floor: "grass",
+    props: [["🌳", -.42, .8, 150], ["🌲", .4, .85, 160], ["🌼", -.3, .25, 40], ["🌻", .32, .3, 54], ["🪨", .18, .55, 44], ["🌷", -.12, .45, 34], ["🦋", -.2, .6, 30]] },
+  greenhouse: { name: "University Greenhouse", wall: "glass", floor: "brick", ceiling: "glass",
+    props: [["🪴", -.38, .3, 70], ["🌿", .36, .4, 70], ["🌱", -.15, .7, 40], ["🌵", .22, .75, 60], ["🍅", -.3, .65, 40], ["🪴", .4, .15, 80], ["🌸", .05, .85, 44]] },
+  museum:     { name: "Bug Museum", wall: "marble", floor: "marble", ceiling: "plain",
+    props: [["css:pillar", -.42, .7, 0], ["css:pillar", .42, .7, 0], ["css:case art:anoplophora_glabripennis", -.25, .45, 0], ["css:case art:vespa_mandarinia", .25, .45, 0], ["css:case art:lycorma_delicatula", 0, .85, 0]] },
+  lookout:    { name: "Fire Lookout", sky: "linear-gradient(180deg, #ffcf8f 0%, #a8d6f0 60%)", far: "mountains", floor: "deck",
+    props: [["css:rail", 0, .35, 0], ["🔭", .33, .2, 60], ["🌲", -.45, .95, 120], ["🌲", .45, .95, 110], ["🦅", .1, .9, 30]] },
+  ceremony:   { name: "Victory Stage", sky: "radial-gradient(1.5px 1.5px at 20% 30%, #fff 50%, transparent), radial-gradient(1.5px 1.5px at 70% 20%, #fff 50%, transparent), radial-gradient(2px 2px at 45% 45%, #fff 50%, transparent), radial-gradient(1.5px 1.5px at 85% 50%, #fff 50%, transparent), linear-gradient(180deg, #0f1638 0%, #3a2a6b 100%)", far: "trees", floor: "stage",
+    props: [["css:podium", 0, .55, 0], ["🏆", 0, .58, 46], ["🎈", -.4, .4, 60], ["🎈", .4, .4, 56], ["🎆", -.25, .95, 90], ["🎆", .3, .95, 80], ["🎉", .2, .2, 40]] },
+  station:    { name: "Ranger Station", wall: "logs", floor: "wood", ceiling: "wood",
+    props: [["css:map", 0, 1, 0], ["📻", -.3, .5, 54], ["🧯", .42, .6, 50], ["🪴", -.42, .3, 70], ["☕", .25, .4, 34], ["🥾", .1, .7, 34]] },
+  hideout:    { name: "Team Tangle's Hideout", wall: "dark", floor: "concrete", ceiling: "dark",
+    props: [["css:banner", 0, 1, 0], ["📦", -.38, .5, 70], ["📦", -.3, .55, 50], ["🪵", .35, .45, 70], ["🚚", .15, .85, 110], ["🕸️", -.45, .9, 60], ["🐦", .4, .3, 34]] },
+  campground: { name: "Campground", sky: "linear-gradient(180deg, #f6a96b 0%, #ffd9a0 55%, #c7e3f2 100%)", far: "trees", floor: "dirt",
+    props: [["⛺", -.32, .6, 110], ["🔥", .05, .4, 50], ["🪵", .3, .45, 60], ["🪵", .38, .5, 50], ["🚚", .32, .85, 120], ["🌲", -.45, .9, 150], ["🌲", .48, .95, 140]] },
+  road:       { name: "Highway Rest Stop", sky: "linear-gradient(180deg, #84c5f0 0%, #e4f4fb 100%)", far: "hills", floor: "asphalt",
+    props: [["🚗", -.3, .5, 80], ["🚐", .3, .6, 100], ["🚙", .05, .9, 70], ["⛽", -.42, .85, 80], ["🛑", .44, .3, 50], ["🌲", .48, 1, 130]] },
+  port:       { name: "Shipping Port", sky: "linear-gradient(180deg, #9fb7c9 0%, #dce7ee 100%)", far: "sea", floor: "dock",
+    props: [["css:crates", -.33, .7, 0], ["css:crates", .36, .8, 0], ["📦", -.15, .4, 50], ["🏗️", .1, 1, 160], ["🚢", -.05, 1, 90], ["⚓", .38, .3, 40]] },
+  tower:      { name: "Tangle Tower", wall: "stone", floor: "stone", ceiling: "stone",
+    props: [["css:banner", 0, 1, 0], ["css:torch", -.45, .5, 0], ["css:torch", .45, .5, 0], ["🪑", 0, .85, 80], ["🕸️", .42, .95, 60], ["🦇", -.2, .9, 30]] },
+  trail:      { name: "Hiking Trail", sky: "linear-gradient(180deg, #a6d8ef 0%, #e9f6e3 100%)", far: "trees", floor: "path",
+    props: [["🌲", -.42, .7, 150], ["🌲", .42, .8, 160], ["🌲", -.2, 1, 120], ["🍄", .25, .35, 34], ["🪨", -.3, .35, 46], ["🌿", .4, .25, 50], ["🪧", .22, .6, 50]] },
+  champion:   { wall: "hall", floor: "marble", ceiling: "plain",
+    props: [["css:pillar", -.42, .65, 0], ["css:pillar", .42, .65, 0], ["css:banner", 0, 1, 0], ["🏆", 0, .95, 70], ["🌲", -.3, .9, 70], ["🌲", .3, .9, 70]] },
+};
+// The forests use their sky and things from SCENES, on the right ground and far-away view
+const FOREST_LOOK = { siuslaw: ["sand", "sea"], gorge: ["grass", "river"], deschutes: ["dirt", "desert"], craterlake: ["grass", "lake"], wallowa: ["dirt", "mountains"],
+  malheur: ["dirt", "hills"], mthood: ["snow", "mountains"], tillamook: ["grass", "trees"], rogue: ["grass", "hills"] };
+function placeFor(key) {
+  if (SCENE_PLACES[key]) {
+    const gym = GYMS.find(gy => gy.id === key);
+    return { ...SCENE_PLACES[key], name: SCENE_PLACES[key].name || (gym && gym.place) };
+  }
+  const gym = GYMS.find(gy => gy.id === key), sc = SCENES[key] || SCENES.forest, [floor, far] = FOREST_LOOK[key] || ["grass", "trees"];
+  const spots = [[-.42, .75], [.4, .8], [-.25, .35], [.28, .4], [.05, .95], [-.1, .6], [.2, .7]];
+  const big = /🌲|🌳|🏔️|🌋|🏜️|🏝️|🏆/u;   // trees and mountains are big, everything else is small
+  const things = sc.decor.split(" ");
+  return { name: gym ? gym.place : "", sky: sc.bg, far, floor, props: things.map((th, k) => [th, ...spots[k % spots.length], big.test(th) ? 140 - k * 6 : 46]) };
+}
+// Builds a place inside the camera box. Returns the big screen (only the classroom has one).
+function buildPlace(cam, key) {
+  const p = placeFor(key), face3d = name => el("div", `cs-3d cs-${name}`);
+  cam.innerHTML = "";
+  cam.dataset.place = key;
+  const floor = face3d("floor"), back = face3d("back"), left = face3d("left"), right = face3d("right");
+  if (p.classroom) {
+    // The classroom at Pyinsect University. The place in the story shows on the big screen.
+    const screen = el("div", "cs-screen"), poster = el("div", "cs-poster");
+    screen.append(el("div", "cs-decor"), el("div", "cs-screen-label"));
+    for (const k of ["agrilus_planipennis", "lycorma_delicatula", "harmonia_axyridis", "vespa_mandarinia"]) poster.append(bugArt(k));
+    back.append(el("div", "cs-sign", t(p.name)), screen, poster, el("div", "cs-clock"));
+    for (let k = 0; k < 3; k++) left.append(el("div", "cs-window"));
+    right.append(el("div", "cs-door"), el("div", "cs-shelf"));
+    cam.className = "cs-cam in-classroom";
+    cam.parentElement.style.background = "";
+    cam.append(floor, face3d("ceiling"), left, right, back);
+    return screen;
+  }
+  const outside = !!p.sky;
+  cam.className = `cs-cam ${outside ? "outside" : "inside"} floor-${p.floor} ${outside ? `far-${p.far}` : `wall-${p.wall} ceiling-${p.ceiling}`}`;
+  if (outside) cam.style.setProperty("--sky", p.sky);
+  cam.parentElement.style.background = outside ? p.sky : "";   // the sky above, where there's no ceiling
+  for (const w of [back, left, right]) w.append(el("div", "cs-far"));
+  cam.append(floor, ...(outside ? [] : [face3d("ceiling")]), left, right, back);
+  for (const [thing, x, z, size] of p.props) {
+    const prop = el("div", "cs-prop");
+    prop.style.setProperty("--px", x); prop.style.setProperty("--pz", z);
+    if (size) prop.style.fontSize = `${size}px`;
+    if (thing.startsWith("css:")) {
+      const [kind, inside] = thing.slice(4).split(" ");
+      prop.classList.add(`prop-${kind}`);
+      if (inside?.startsWith("art:")) prop.append(bugArt(inside.slice(4)));
+      if (kind === "banner") prop.textContent = key === "champion" ? "🏆" : "🌀 TEAM TANGLE 🌀";
+      if (kind === "map") prop.textContent = "🗺️";
+    } else if (thing.startsWith("art:")) prop.append(bugArt(thing.slice(4)));
+    else prop.textContent = thing;
+    cam.append(prop);
+  }
+  return null;
+}
+const placeName = key => { const n = t(placeFor(key).name || ""); return n.charAt(0).toUpperCase() + n.slice(1); };
+
+// People in cutscenes are built from parts (head, body, arms, legs) placed in 3D, so they can turn,
+// walk, wave, and move their hands while they talk. Each one has their own look.
+const PEOPLE = {
+  "Professor Hazel":  { skin: "#f2c9a8", hair: "#8d8f99", style: "bun", shirt: "#2f8f5b", pants: "#3b4a5a", coat: "#fbfbf6", glasses: true },
+  Bramble:            { skin: "#f5d0b5", hair: "#a24fd6", style: "pony", shirt: "#3d2a52", pants: "#241a33", logo: "T" },
+  Thistle:            { skin: "#c98e64", hair: "#6a3d9a", style: "spiky", shirt: "#3d2a52", pants: "#241a33", logo: "T" },
+  "Boss Burdock":     { skin: "#e8b896", hair: "#3a3a3a", style: "bald", shirt: "#23262d", pants: "#16181c", hat: "top", mustache: true, tie: "#8e44ad" },
+  "Champion Juniper": { skin: "#8d5a3b", hair: "#1d1d1d", style: "long", shirt: "#2a5db0", pants: "#1d2f57", cape: "#c0392b", logo: "★" },
+};
+const SKINS = ["#f6d3b8", "#e9b48f", "#c98e64", "#a86b45", "#7c4a2d", "#5b3620"];
+const HAIRS = ["#2b1d14", "#5a3a22", "#b5651d", "#e0b04a", "#1d1d1d", "#8d8f99"];
+const SHIRTS = ["#2f7d4f", "#3f6fb5", "#b5533c", "#7a5ab5", "#c79a2e", "#2f8f8f"];
+// Forest leaders get a ranger look, made from their name, so it's the same every time
+function personLook(name) {
+  if (PEOPLE[name]) return PEOPLE[name];
+  if (!GYMS.some(gy => gy.leader === name)) return null;
+  let h = 0;
+  for (const c of name) h = (h * 31 + c.codePointAt(0)) >>> 0;
+  return { skin: SKINS[h % 6], hair: HAIRS[(h >> 3) % 6], style: ["short", "long", "pony", "spiky", "bun"][(h >> 6) % 5], shirt: SHIRTS[(h >> 9) % 6], pants: "#5b4a32", hat: "ranger" };
+}
+function personArt(look) {
+  const part = (cls, ...kids) => { const d = el("div", cls); d.append(...kids); return d; };
+  const p = part(`cs-person hair-${look.style}`);
+  p.setAttribute("aria-hidden", "true");
+  for (const [k, v] of Object.entries({ skin: look.skin, hair: look.hair, shirt: look.shirt, pants: look.pants, coat: look.coat || "transparent", cape: look.cape || "transparent", tie: look.tie || "transparent" })) p.style.setProperty(`--${k}`, v);
+  const limb = (side, kind) => part(`${kind} ${kind}-${side}`, part(kind === "arm" ? "fore" : "shin", el("i", kind === "arm" ? "hand" : "shoe")));
+  const head = part("head", el("i", "hair"), el("i", "eye eye-l"), el("i", "eye eye-r"), el("i", "mouth"), el("i", "cheek cheek-l"), el("i", "cheek cheek-r"));
+  if (look.glasses) head.append(el("i", "glasses"));
+  if (look.mustache) head.append(el("i", "mustache"));
+  if (look.hat) head.append(el("i", `hat hat-${look.hat}`));
+  const body = part("body", el("i", "tie"));
+  if (look.logo) body.append(el("i", "logo", look.logo));
+  if (look.coat) p.classList.add("has-coat");
+  if (look.cape) p.append(el("i", "cape"));
+  p.append(limb("l", "leg"), limb("r", "leg"), limb("l", "arm"), body, head, limb("r", "arm"));
+  return p;
+}
+
 // ---------- cutscenes ----------
 // A cutscene is a list of slides: { scene, who (an emoji), name, text }. "{name}" in the text
 // becomes the player's nickname. Tap, Enter or Space goes to the next slide. Skip or Escape ends it.
@@ -1967,22 +2097,14 @@ function cutscene(slides) {
     const wrap = el("div", "cutscene");
     wrap.setAttribute("role", "dialog"); wrap.setAttribute("aria-modal", "true"); wrap.setAttribute("aria-label", t("Story"));
     wrap.lang = langTag();
-    // The 3D room: a classroom at Pyinsect University. The place in the story shows on the big screen.
+    // The 3D place. It changes when the story moves somewhere new (see SCENE_PLACES).
     const stage = el("div", "cs-stage"), room = el("div", "cs-room"), cam = el("div", "cs-cam");
-    const face3d = name => el("div", `cs-3d cs-${name}`);
-    const back = face3d("back"), left = face3d("left"), right = face3d("right");
-    const screen = el("div", "cs-screen"), screenDecor = el("div", "cs-decor"), screenPlace = el("div", "cs-screen-label");
-    screen.append(screenDecor, screenPlace);
-    const poster = el("div", "cs-poster");
-    for (const k of ["agrilus_planipennis", "lycorma_delicatula", "harmonia_axyridis", "vespa_mandarinia"]) poster.append(bugArt(k));
-    back.append(el("div", "cs-sign", t("Pyinsect University · Insect Lab")), screen, poster, el("div", "cs-clock"));
-    for (let k = 0; k < 3; k++) left.append(el("div", "cs-window"));
-    right.append(el("div", "cs-door"), el("div", "cs-shelf"));
-    cam.append(face3d("floor"), face3d("ceiling"), left, right, back);
-    room.append(cam);
+    let screen = null;
+    room.append(cam);   // (buildPlace needs the room around the camera)
+    const where = el("div", "cs-where");
     const actor = el("div", "cs-actor"), face = el("span", "cs-face"), play = el("div", "cs-play");
     actor.append(face);
-    stage.append(room, play, actor);
+    stage.append(room, play, actor, where);
     const box = el("div", "cs-box"), who = el("strong"), text = el("p"), choices = el("div", "cs-choices"), next = el("button", "btn primary");
     const skip = el("button", "btn cs-skip", `${t("Skip")} ⏭`);
     const logo = el("span", "logo-chip cs-logo"), logoImg = el("img");
@@ -2022,12 +2144,19 @@ function cutscene(slides) {
     function show(n) {
       i = n;
       if (i >= slides.length) return done();
-      const s = slides[i], sc = SCENES[s.scene] || SCENES.forest;
-      screen.style.background = sc.bg;
-      screenDecor.textContent = sc.decor;
-      // The place's name stays on the big screen until the scene changes
-      if (s.vars?.place) screenPlace.textContent = s.vars.place.charAt(0).toUpperCase() + s.vars.place.slice(1);
-      else if (i === 0 || slides[i - 1].scene !== s.scene) screenPlace.textContent = "";
+      const s = slides[i];
+      // A new place: build it, and show its name on a sign for a moment
+      if (cam.dataset.place !== s.scene) {
+        screen = buildPlace(cam, s.scene);
+        where.textContent = `📍 ${placeName(s.scene)}`;
+        where.classList.remove("show"); void where.offsetWidth; where.classList.add("show");
+      }
+      // In the classroom, the big screen shows what the story is about
+      if (screen) {
+        const sc = SCENES[s.screen] || SCENES.forest;
+        screen.style.background = sc.bg;
+        screen.querySelector(".cs-decor").textContent = sc.decor;
+      }
       who.textContent = t(s.name);
       // How the character moves: a new speaker walks in from one side (then the other side next time).
       // The same speaker reacts to what they say: jump for "!", tilt for "?", spin for a win, or sway.
@@ -2036,9 +2165,18 @@ function cutscene(slides) {
       const move = s.fly ? "fly-away" : newSpeaker ? (fromLeft ? "enter-left" : "enter-right")
         : s.scene === "victory" ? "spin" : /[!！]$/.test(words) ? "jump" : /[?？]$/.test(words) ? "tilt" : "sway";
       if (newSpeaker) { fromLeft = !fromLeft; aim(++shot); }
-      // A bug that talks is its cartoon (who: "art:<species>"), everyone else is an emoji
-      face.innerHTML = "";
-      if (s.who.startsWith("art:")) face.append(bugArt(s.who.slice(4), "cs-art")); else face.textContent = s.who;
+      // A person is built in 3D from parts, a bug that talks is its cartoon (who: "art:<species>"),
+      // and anything else (like a truck) is an emoji
+      if (newSpeaker) {
+        face.innerHTML = "";
+        const look = personLook(s.name);
+        face.className = `cs-face${look ? " is-person" : s.who.startsWith("art:") ? " is-bug" : ""}`;
+        if (look) face.append(personArt(look));
+        else if (s.who.startsWith("art:")) face.append(bugArt(s.who.slice(4), "cs-art"));
+        else face.textContent = s.who;
+        // Turn a little toward the middle of the room, like they're talking to you
+        face.style.setProperty("--turn", `${fromLeft ? -18 : 18}deg`);
+      }
       react(move);
       if (s.sound) sound(s.sound);
       say(words, s.name);
@@ -2271,7 +2409,7 @@ const trainerLook = g => g.trainer.avatar;
 
 // ---- Team Tangle ----
 const tangleOpen = (g, i) => kindsCaught(g) >= 2 && (i === 0 || g.tangle.includes(TANGLE[i - 1].id)) && gymCount(g) >= TANGLE[i].gyms;
-const tanglePlan = sc => sc.plan.flatMap(s => s === "motto" ? TANGLE_MOTTO : [s]);
+const tanglePlan = sc => sc.plan.flatMap(s => s === "motto" ? TANGLE_MOTTO.map(m => ({ ...m, scene: sc.plan[0].scene })) : [s]);
 const tangleFoe = sc => ({ ...sc, tangle: sc.id, villain: true, emoji: sc.boss ? BURDOCK.who : "🦹", name: sc.boss ? BURDOCK.name : "Team Tangle",
   say: { hi: "Look out! Team Tangle is here!", ...TANGLE_SAY, ...(sc.say || {}) } });
 // After Team Tangle loses: the boss's ending (the first time), the fly-away, and a real-world lesson
@@ -2280,16 +2418,16 @@ const blastOff = (foe, first) => [
   ...TANGLE_BLAST_OFF,
   ...(first && foe.lesson ? [{ scene: "lab", ...HAZEL, text: foe.lesson }] : []),
   ...(first && foe.boss ? SQUAWK_JOINS : []),
-];
+].map(s => ({ ...s, scene: foe.plan?.[0].scene || "trail" }));   // all where the scheme happened (an ambush is on the trail)
 // Sometimes, after a catch, Team Tangle tries to grab your bug (once a day at most)
 function maybeAmbush(g, species) {
   if (!g.tangle.length || g.ambushDay === todayKey() || totalCaught(g) < 3 || Math.random() > AMBUSH_CHANCE) return;
   g.ambushDay = todayKey();
   const bug = commonName(species);
   queueScene(() => cutscene([
-    { scene: "tangle", ...BRAMBLE, text: "Not so fast! That {bug} is coming with us!", vars: { bug }, sound: "tangle" },
-    { scene: "tangle", ...THISTLE, text: "We'll set it free in a brand-new forest! Ha ha!" },
-    { scene: "forest", ...PIP, text: "Bzz! An invasive bug in a new forest? No way! Battle them, {name}!" },
+    { scene: "trail", ...BRAMBLE, text: "Not so fast! That {bug} is coming with us!", vars: { bug }, sound: "tangle" },
+    { scene: "trail", ...THISTLE, text: "We'll set it free in a brand-new forest! Ha ha!" },
+    { scene: "trail", ...PIP, text: "Bzz! An invasive bug in a new forest? No way! Battle them, {name}!" },
   ]).then(() => battle({ id: "ambush", ambush: true, villain: true, bug: species, emoji: "🦹", name: "Team Tangle",
     level: 2, bugLevel: Math.min(3, 1 + Math.floor(gymCount(g) / 4)), reward: AMBUSH_REWARD,
     team: shuffle(gameSpecies()).slice(0, 3), say: { hi: "Hand it over, Bug Ranger!", ...TANGLE_SAY } }, false)));
@@ -2676,11 +2814,18 @@ function bugPop() {
 // Google, Siri, and so on), and the old ones sound like robots, so we pick the best one we can.
 const VOICE_LANG = GAME_LANG_TAGS;   // en-US, es-ES, ... (see assets/game-i18n.js)
 // Small changes only. Pitch that's very high or very low is what makes a voice sound robotic.
-const VOICE_STYLE = { Pip: { pitch: 1.2, rate: 1.05 }, Squawk: { pitch: 1.3, rate: 1.1 }, Bramble: { pitch: 1.1 }, Thistle: { pitch: .92 }, "Boss Burdock": { pitch: .85, rate: .92 } };
-// Characters who get a different voice than Professor Hazel, when the device has more than one good voice
-const VOICE_SLOT = { Pip: 1, Bramble: 1, Squawk: 1, Thistle: 2, "Boss Burdock": 2 };
-const VOICE_GOOD = /natural|neural|premium|enhanced|online|google|siri|samantha|aria|jenny|guy|libby|sonia|denise|elvira|madhur|swara/i;
-const VOICE_BAD = /espeak|compact|robot|novelty|zarvox|trinoids|whisper|bells|bad news|bubbles|cellos|jester|organ|superstar/i;
+// Small changes only: a big pitch change makes a voice sound like a robot
+const VOICE_STYLE = { Pip: { pitch: 1.12, rate: 1.04 }, Squawk: { pitch: 1.15, rate: 1.06 }, Bramble: { pitch: 1.05 }, Thistle: { pitch: .96 }, "Boss Burdock": { pitch: .9, rate: .94 } };
+// Read aloud uses the most natural voice on the device. Robot-sounding voices go last.
+// Characters get their own voice when the device has more than one good one.
+const VOICE_SLOT = { Pip: 1, Bramble: 1, Squawk: 2, Thistle: 1, "Boss Burdock": 2 };
+const VOICE_GENDER = { "Professor Hazel": "f", Bramble: "f", "Champion Juniper": "f", Thistle: "m", "Boss Burdock": "m", Squawk: "m" };
+const VOICE_GREAT = /natural|neural|premium|enhanced|siri/i;
+const VOICE_GOOD = /online|google|network|wavenet|samantha|aria|jenny|guy|libby|sonia|denise|elvira|xiaoxiao|yunxi|ava|allison|zoe|evan/i;
+const VOICE_BAD = /espeak|compact|robot|novelty|zarvox|trinoids|whisper|bells|bad news|bubbles|cellos|jester|organ|superstar|albert|fred|junior|ralph|kathy|boing|wobble|hysterical|deranged|pipe/i;
+const VOICE_F = /female|woman|samantha|victoria|karen|moira|tessa|fiona|zira|aria|jenny|libby|sonia|michelle|emma|ava|allison|susan|serena|joanna|salli|kimberly|ivy|kendra|zoe|amelie|marie|denise|elvira|helena|paulina|monica|xiaoxiao|xiaoyi|huihui|tingting|meijia|yaoyao|lili/i;
+const VOICE_M = /\bmale|\bman\b|daniel|alex\b|aaron|arthur|guy|ryan|christopher|eric|roger|evan|thomas|jorge|diego|pablo|henri|claude|yunxi|yunyang|kangkang/i;
+const voiceGender = v => VOICE_F.test(v.name) ? "f" : VOICE_M.test(v.name) ? "m" : null;
 let voices = [];
 if (window.speechSynthesis) {
   voices = speechSynthesis.getVoices();
@@ -2690,24 +2835,38 @@ if (window.speechSynthesis) {
 function voiceScore(v, lang) {
   const l = v.lang.replace("_", "-").toLowerCase(), want = lang.toLowerCase();
   if (!l.startsWith(want.slice(0, 2))) return -1;           // wrong language
-  return (l === want ? 2 : 1) + (VOICE_GOOD.test(v.name) ? 4 : 0) - (VOICE_BAD.test(v.name) ? 5 : 0) + (v.localService ? 0 : 1);
+  return 10 + (l === want ? 2 : 0) + (VOICE_GREAT.test(v.name) ? 7 : VOICE_GOOD.test(v.name) ? 4 : 0) - (VOICE_BAD.test(v.name) ? 9 : 0) + (v.localService ? 0 : 1);
 }
+// The voices for a language, best first
+const voicesFor = lang => voices.map(v => [v, voiceScore(v, lang)]).filter(x => x[1] >= 0).sort((a, b) => b[1] - a[1]).map(x => x[0]);
 function pickVoice(lang, who) {
-  const scored = voices.map(v => [v, voiceScore(v, lang)]).filter(x => x[1] >= 0).sort((a, b) => b[1] - a[1]);
-  if (!scored.length) return null;
-  const best = scored.filter(x => x[1] === scored[0][1]).map(x => x[0]);   // the voices tied for best
-  return best[(VOICE_SLOT[who] || 0) % best.length];
+  const list = voicesFor(lang);
+  if (!list.length) return null;
+  // The voice you picked in Settings, or else the best one. Voices almost as good can play other characters.
+  const base = list.find(v => v.name === loadGame().voice) || list[0];
+  const good = list.filter(v => voiceScore(v, lang) >= voiceScore(list[0], lang) - 3 && v !== base);
+  if (!who || who === "Professor Hazel") return base;
+  const want = VOICE_GENDER[who];
+  const pool = want ? [base, ...good].filter(v => voiceGender(v) === want) : good;
+  return pool.length ? pool[(VOICE_SLOT[who] || 0) % pool.length] : base;
 }
-function speak(text, who) {
-  if (!window.speechSynthesis || !loadGame().readAloud) return;
+// Reads one sentence at a time, with a tiny pause between them, so it sounds more like a person.
+// Questions go up a little at the end, and exclamations are a little faster and brighter.
+function speak(text, who, force) {
+  if (!window.speechSynthesis || !(force || loadGame().readAloud)) return;
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text.replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, "").replace(/…/g, "..."));
-  u.lang = VOICE_LANG[gameLang] || "en-US";
-  const voice = pickVoice(u.lang, who);
-  if (voice) { u.voice = voice; u.lang = voice.lang; }
-  const style = VOICE_STYLE[who] || {};
-  u.pitch = style.pitch || 1; u.rate = style.rate || 1;
-  speechSynthesis.speak(u);
+  const clean = text.replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, "").replace(/…/g, "...").trim();
+  const lang = VOICE_LANG[gameLang] || "en-US", voice = pickVoice(lang, who), style = VOICE_STYLE[who] || {};
+  for (const part of clean.match(/[^.!?。！？]+[.!?。！？]*["”」]?\s*/g) || [clean]) {
+    const u = new SpeechSynthesisUtterance(part.trim());
+    u.lang = lang;
+    if (voice) { u.voice = voice; u.lang = voice.lang; }
+    const ask = /[?？]/.test(part), wow = /[!！]/.test(part);
+    u.pitch = (style.pitch || 1) + (ask ? .08 : wow ? .05 : 0);
+    u.rate = ((style.rate || 1) + (wow ? .04 : 0)) * .96;   // a little slower than normal sounds calmer and clearer
+    if (!part.trim()) continue;
+    speechSynthesis.speak(u);
+  }
 }
 const hush = () => window.speechSynthesis?.cancel();
 
@@ -3070,6 +3229,21 @@ function openSettings() {
     toggle(!g.muted, `🔊 ${t("Sound on")}`, `🔇 ${t("Sound off")}`, g => { g.muted = !g.muted; }),
     toggle(!!g.bigText, `🔠 ${t("Big text")} ✓`, `🔠 ${t("Big text")}`, g => { g.bigText = !g.bigText; }));
   if (window.speechSynthesis) items.push(toggle(!!g.readAloud, `🗣️ ${t("Read aloud")} ✓`, `🗣️ ${t("Read aloud")}`, g => { g.readAloud = !g.readAloud; if (!g.readAloud) hush(); }));
+  // Pick the voice that sounds best to you, and try it
+  const list = window.speechSynthesis ? voicesFor(VOICE_LANG[gameLang] || "en-US") : [];
+  if (list.length > 1) {
+    const vPick = el("label", "lang-pick"), vSel = el("select"), auto = el("option", null, t("Automatic"));
+    auto.value = ""; vSel.append(auto);
+    for (const v of list) { const o = el("option", null, v.name.replace(/^(Microsoft|Google|Apple)\s+/, "")); o.value = v.name; vSel.append(o); }
+    vSel.value = list.some(v => v.name === g.voice) ? g.voice : "";
+    vSel.setAttribute("aria-label", t("Voice"));
+    const tryIt = () => speak(t("Hi! I'm Professor Hazel. Let's find some bugs!"), "Professor Hazel", true);
+    vSel.onchange = () => { const g = loadGame(); g.voice = vSel.value || null; saveGame(g); tryIt(); };
+    const tryBtn = el("button", "btn", `▶ ${t("Try it")}`);
+    tryBtn.type = "button"; tryBtn.onclick = tryIt;
+    vPick.append("🎙️ ", vSel);
+    items.push(vPick, tryBtn);
+  }
   const action = (text, fn) => { const b = el("button", "btn", text); b.type = "button"; b.onclick = () => { closePopup(); fn(); }; return b; };
   items.push(action(`✏️ ${t("Your trainer card")}`, () => editTrainer(false)), action(`❓ ${t("How to play")}`, showInstructions));
   const box = el("div", "settings-list");
