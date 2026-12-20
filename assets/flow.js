@@ -24,6 +24,11 @@ const SURE = 50;   // the AI must be this sure (%) before we say it found someth
 // Check www.OregonEAB.com when it changes.
 const EAB_COUNTIES = ["Washington", "Multnomah", "Clackamas", "Yamhill", "Marion"];
 
+// Game only mode (requirements.md): "?embed=1" in the address, for other websites that show the game
+// in a frame. No splash, no menu bar, no Pyinsect logos (see .embed in site.css), and only the Game screen.
+const EMBED = new URLSearchParams(location.search).get("embed") === "1";
+document.documentElement.classList.toggle("embed", EMBED);
+
 // ---------- screens and the menu bar ----------
 let current = null;
 
@@ -37,7 +42,7 @@ function closeOverlays() {
 // name can have more after a "/", like "game/challenge/2026-10-beetles": the game's own pages (assets/game.js)
 function show(name) {
   const [screen, ...sub] = (name || "").split("/");
-  name = SCREENS.includes(screen) ? screen : "home";
+  name = EMBED ? "game" : SCREENS.includes(screen) ? screen : "home";
   closeOverlays();
   if (!$("results").hidden && !sending) closeResults();
   // Coming back to Detect from another screen starts again at Detect 1
@@ -63,7 +68,7 @@ function go(name) {
   if (location.hash === "#" + name) show(name);
   else location.hash = name;
 }
-window.addEventListener("hashchange", () => { if (welcomed()) show(location.hash.slice(1)); });
+window.addEventListener("hashchange", () => { if (EMBED || welcomed()) show(location.hash.slice(1)); });
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-go]");
   if (b) go(b.dataset.go);
@@ -516,7 +521,7 @@ async function sendReport(found) {
 }
 
 // ---------- start ----------
-if (welcomed()) startApp();
+if (EMBED || welcomed()) startApp();
 else {
   document.body.classList.add("onboarding");
   $("splash").hidden = false;

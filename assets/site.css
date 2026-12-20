@@ -1241,3 +1241,9 @@ body[data-screen="game"] #screens { padding-top: 14px; }
 .medal-progress { font: 600 12px var(--mono); color: var(--accent); }
 .medal-item.late .medal-progress { color: #c77b00; }
 .medal-month { font-size: 11px; margin-top: -4px; }
+
+/* Game only mode ("?embed=1", see flow.js): no menu bar, no top bar, and no Pyinsect logos.
+   The logos keep their space (visibility) so the Back and ⚙️ buttons stay where they are. */
+.embed { --menu-h: 0px; }
+.embed .menubar, .embed .topbar { display: none !important; }
+.embed .brand, .embed .logo-chip { visibility: hidden; }

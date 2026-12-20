@@ -910,6 +910,27 @@ To add one, ask your AI helper to help you plan a new feature. It will use
   - [ ] An avatar that isn't one of the game's avatars shows as 🙂.
   - [ ] A grown-up redeployed the game server before this was merged.
 
+## Game only mode (for showing the game on another website)
+
+- **Status:** Building
+- **Asked by:** Aadit, 2026-12-20
+- **Who it's for:** People playing Innvadex on another website, like the PLAY page on the Oregon Invasives Hotline.
+- **Problem or need:** When another website shows our game in a frame, it also shows Pyinsect's menu bar at
+  the bottom and the Pyinsect logos, so it looks like a different website is stuck inside theirs.
+- **Our idea:**
+  - Adding `?embed=1` to the address (like `https://wizkidzai.github.io/pyinsect/?embed=1#game`) turns on game only mode.
+  - Game only mode skips the splash and permissions screens and goes straight to the game.
+  - It hides the menu bar at the bottom, the top bar, and every Pyinsect logo.
+  - It stays on the Game screen. Links to Home, Detect, or Map open the Game screen instead.
+  - Without `?embed=1`, nothing changes.
+- **User flow:**
+  1. Open the hotline's PLAY page.
+  2. The game opens right away, with no splash, no menu bar at the bottom, and no Pyinsect logos.
+  3. Play, catch bugs, and watch cutscenes like normal. The game still asks for the camera when you use it.
+- **Done when:**
+  - [ ] `?embed=1#game` shows the Game screen with no menu bar and no Pyinsect logos.
+  - [ ] The normal site (without `?embed=1`) looks the same as before.
+
 ## Data Collector: auto zoom
 
 - **Status:** Building
